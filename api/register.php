@@ -101,7 +101,9 @@ $userCheck->close();
 if ($existingUser) respond(['success'=>false,'message'=>'That Key Fob Number or email is already registered.'], 409);
 
 $fullName = $firstName . ($middleName !== '' ? ' ' . $middleName : '') . ' ' . $lastName . ($suffix !== '' ? ' ' . $suffix : '');
+$recordId = 'reg-' . bin2hex(random_bytes(12));
 $record = [
+    'id' => $recordId,
     'username' => $keyFob,
     'keyFob' => $keyFob,
     'name' => $fullName,
@@ -122,7 +124,6 @@ $record = [
 
 $conn->begin_transaction();
 try {
-    $recordId = 'reg-' . bin2hex(random_bytes(12));
     $json = json_encode($record, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
     if ($json === false) throw new RuntimeException('Could not encode the member record.');
 
@@ -140,11 +141,12 @@ try {
 
     $pinHash = password_hash($pin, PASSWORD_DEFAULT);
     if ($pinHash === false) throw new RuntimeException('Could not hash the Recovery PIN.');
+    $expires = RECOVERY_PIN_EXPIRES_AT;
     $pinStmt = $conn->prepare(
         "INSERT INTO `crm_recovery_pins` (member_ref, record_id, pin_hash, failed_attempts, locked_until, expires_at)
          VALUES (?, ?, ?, 0, NULL, ?)"
     );
-    $pinStmt->bind_param('ssss', $keyFob, $recordId, $pinHash, RECOVERY_PIN_EXPIRES_AT);
+    $pinStmt->bind_param('ssss', $keyFob, $recordId, $pinHash, $expires);
     $pinStmt->execute();
     $pinStmt->close();
 

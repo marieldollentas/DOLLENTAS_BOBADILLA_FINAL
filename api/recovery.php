@@ -93,13 +93,14 @@ if ($action === 'set_pin') {
         if ($hash === false) throw new RuntimeException('Could not hash the Recovery PIN.');
         $recordId = (string)$member['record_id'];
         $memberRef = (string)($member['keyFob'] ?? $member['username'] ?? $recordId);
+        $expires = RECOVERY_PIN_EXPIRES_AT;
         $stmt = $conn->prepare(
             "INSERT INTO `crm_recovery_pins` (member_ref, record_id, pin_hash, failed_attempts, locked_until, expires_at)
              VALUES (?, ?, ?, 0, NULL, ?)
              ON DUPLICATE KEY UPDATE record_id=VALUES(record_id), pin_hash=VALUES(pin_hash),
                 expires_at=VALUES(expires_at), updated_at=NOW()"
         );
-        $stmt->bind_param('ssss', $memberRef, $recordId, $hash, RECOVERY_PIN_EXPIRES_AT);
+        $stmt->bind_param('ssss', $memberRef, $recordId, $hash, $expires);
         $stmt->execute();
         $stmt->close();
 
@@ -163,8 +164,9 @@ if ($action === 'verify_pin') {
         }
 
         $pinId = (int)$row['id'];
+        $expires = RECOVERY_PIN_EXPIRES_AT;
         $reset = $conn->prepare("UPDATE `crm_recovery_pins` SET failed_attempts=0, locked_until=NULL, expires_at=? WHERE id=?");
-        $reset->bind_param('si', RECOVERY_PIN_EXPIRES_AT, $pinId);
+        $reset->bind_param('si', $expires, $pinId);
         $reset->execute();
         $reset->close();
 
