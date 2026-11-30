@@ -276,11 +276,6 @@ if ($action === 'reset_password') {
         $useToken->execute();
         $useToken->close();
 
-        $removePin = $conn->prepare("DELETE FROM `crm_recovery_pins` WHERE member_ref = ?");
-        $removePin->bind_param('s', $memberRef);
-        $removePin->execute();
-        $removePin->close();
-
         $conn->commit();
         unset($_SESSION['recovery_auth']);
         session_regenerate_id(true);

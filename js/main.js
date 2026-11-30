@@ -895,7 +895,8 @@ document.addEventListener("DOMContentLoaded", () => {
                     sessionStorage.setItem("crmCurrentUser", username);
                     location.href = "index.html";
                 } else {
-                    errorEl.textContent = "Invalid admin credentials.";
+                    errorEl.style.color = "";
+                    errorEl.textContent = "Invalid username or password";
                 }
                 return;
             }
@@ -903,16 +904,8 @@ document.addEventListener("DOMContentLoaded", () => {
             const customers = JSON.parse(localStorage.getItem("crmCustomers") || "[]");
             const customer = customers.find(c => c.username === username && c.password === password);
             if (!customer) {
-                // If credentials don't match, check if password fails customer complexity requirements
-                // to provide specific, helpful feedback
-                const validation = typeof validatePasswordComplexity === "function"
-                    ? validatePasswordComplexity(password)
-                    : { ok: true };
-                if (!validation.ok) {
-                    errorEl.textContent = validation.reason;
-                    return;
-                }
-                errorEl.textContent = "Customer not found or invalid credentials.";
+                errorEl.style.color = "";
+                errorEl.textContent = "Invalid username or password";
                 return;
             }
 
@@ -921,6 +914,7 @@ document.addEventListener("DOMContentLoaded", () => {
             // reveals that an account exists. Restoring the record clears the
             // flag and lets the member straight back in.
             if (memberIsArchived(customer)) {
+                errorEl.style.color = "";
                 errorEl.textContent = "This account belongs to a past member and is archived. Please contact the front desk to restore your membership.";
                 return;
             }
