@@ -146,6 +146,25 @@
                     </button>
                 </div>
             </div>
+            <div class="form-group">
+                <label for="regPin">Recovery PIN <span style="color: var(--danger);">*</span></label>
+                <div class="password-field">
+                    <input type="password" id="regPin" class="search-input" placeholder="Enter 6-digit PIN" inputmode="numeric" pattern="[0-9]{6}" minlength="6" maxlength="6" required autocomplete="off">
+                    <button type="button" class="password-toggle-btn" aria-label="Show PIN" title="Show PIN" data-toggle-for="regPin">
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                    </button>
+                </div>
+                <p class="card-meta" style="margin-top: 4px;">Create a private 6-digit PIN that you can use to recover your account if you forget your password. Do not share it with anyone.</p>
+            </div>
+            <div class="form-group">
+                <label for="regPinConfirm">Confirm Recovery PIN <span style="color: var(--danger);">*</span></label>
+                <div class="password-field">
+                    <input type="password" id="regPinConfirm" class="search-input" placeholder="Re-enter 6-digit PIN" inputmode="numeric" pattern="[0-9]{6}" minlength="6" maxlength="6" required autocomplete="off">
+                    <button type="button" class="password-toggle-btn" aria-label="Show PIN" title="Show PIN" data-toggle-for="regPinConfirm">
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                    </button>
+                </div>
+            </div>
             <div class="form-group terms-group">
                 <div class="terms-disclaimer-box">
                     <label class="terms-label" for="regTerms">

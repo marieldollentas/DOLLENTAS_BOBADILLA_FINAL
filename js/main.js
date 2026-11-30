@@ -1088,7 +1088,7 @@ document.addEventListener("DOMContentLoaded", () => {
             bindPasswordCriteria("regPassword", "regPasswordCriteria");
         }
 
-        registerForm.addEventListener("submit", (e) => {
+        registerForm.addEventListener("submit", async (e) => {
             e.preventDefault();
             nameEls.forEach(sanitizeName);
             const nameParts = readNameInputs("reg");
@@ -1108,6 +1108,10 @@ document.addEventListener("DOMContentLoaded", () => {
             const birthday = regBirthdayEl ? regBirthdayEl.value : "";
             const password = document.getElementById("regPassword").value;
             const confirm = document.getElementById("regConfirm").value;
+            const pinInput = document.getElementById("regPin");
+            const pinConfirmInput = document.getElementById("regPinConfirm");
+            const recoveryPin = pinInput ? pinInput.value : "";
+            const pinConfirm = pinConfirmInput ? pinConfirmInput.value : "";
             const errorEl = document.getElementById("regError");
 
             if (!nameParts.firstName || !nameParts.lastName) {
@@ -1173,6 +1177,18 @@ document.addEventListener("DOMContentLoaded", () => {
                 return;
             }
 
+            if (!/^\d{6}$/.test(recoveryPin)) {
+                errorEl.textContent = "Recovery PIN must be exactly 6 numeric digits.";
+                if (pinInput) pinInput.focus();
+                return;
+            }
+
+            if (recoveryPin !== pinConfirm) {
+                errorEl.textContent = "Recovery PINs do not match.";
+                if (pinConfirmInput) pinConfirmInput.focus();
+                return;
+            }
+
             if (phone && !/^0\d{10}$/.test(phone)) {
                 errorEl.textContent = "Enter the 10-digit mobile number after +63.";
                 return;
@@ -1202,7 +1218,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 return;
             }
 
-            customers.push({
+            const member = {
                 username: keyFob,
                 keyFob,
                 password,
@@ -1220,8 +1236,35 @@ document.addEventListener("DOMContentLoaded", () => {
                 tier,
                 joined: new Date().toISOString().split("T")[0],
                 exp: computeExpirationDate(tierDurationMonths(tier), new Date())
-            });
+            };
 
+            const submitBtn = document.getElementById("regSubmitBtn");
+            if (submitBtn) submitBtn.disabled = true;
+            errorEl.style.color = "";
+            try {
+                const response = await fetch("api/register.php", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        ...member,
+                        pin: recoveryPin,
+                        pinConfirm,
+                        agreeTerms: Boolean(regTermsEl && regTermsEl.checked)
+                    })
+                });
+                const result = await response.json().catch(() => ({}));
+                if (!response.ok || !result.success) {
+                    throw new Error(result.message || "Registration could not be completed.");
+                }
+            } catch (err) {
+                if (submitBtn) submitBtn.disabled = false;
+                errorEl.textContent = err && err.message
+                    ? err.message
+                    : "Registration service is unavailable. Open the CRM through http://localhost in XAMPP and try again.";
+                return;
+            }
+
+            customers.push(member);
             localStorage.setItem("crmCustomers", JSON.stringify(customers));
             logActivity({
                 type: "member",
