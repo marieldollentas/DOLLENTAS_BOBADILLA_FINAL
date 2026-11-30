@@ -15,7 +15,7 @@ if ($action === 'list') {
     $records = [];
     while ($row = $rows->fetch_assoc()) {
         $decoded = json_decode($row['data_json'], true);
-        $records[] = is_array($decoded) ? strip_recovery_fields($decoded) : $decoded;
+        $records[] = is_array($decoded) ? strip_secret_fields($decoded) : $decoded;
     }
     respond(['success'=>true,'data'=>$records]);
 }
@@ -40,9 +40,14 @@ if ($action === 'create' || $action === 'update') {
         $passwordError = valid_password_fields($record);
         if ($passwordError) respond(['success'=>false,'message'=>$passwordError], 422);
     }
+    $pendingHash = null;
+    if ($key === 'crmCustomers' && isset($record['password']) && is_string($record['password']) && $record['password'] !== '') {
+        $pendingHash = password_hash($record['password'], PASSWORD_DEFAULT);
+        if ($pendingHash === false) respond(['success'=>false,'message'=>'Could not hash the password.'], 500);
+    }
     if ($action === 'create' && $id === '') $id = (string)($record['id'] ?? bin2hex(random_bytes(12)));
     if ($action === 'update' && $id === '') respond(['success'=>false,'message'=>'Record ID is required.'], 422);
-    $record = strip_recovery_fields($record);
+    $record = strip_secret_fields($record);
     $record['id'] = $id;
     $json = json_encode($record, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
     if ($action === 'create') {
@@ -53,6 +58,25 @@ if ($action === 'create' || $action === 'update') {
     if ($action === 'create') $stmt->bind_param('ss', $id, $json);
     else $stmt->bind_param('ss', $json, $id);
     $stmt->execute();
+    if ($pendingHash !== null) {
+        $username = (string)($record['username'] ?? $record['keyFob'] ?? $id);
+        $email = (string)($record['email'] ?? '');
+        $userStmt = $conn->prepare("SELECT id FROM `crm_users` WHERE LOWER(username) = LOWER(?) LIMIT 1");
+        $userStmt->bind_param('s', $username);
+        $userStmt->execute();
+        $existingUser = $userStmt->get_result()->fetch_assoc();
+        $userStmt->close();
+        if ($existingUser) {
+            $userId = (int)$existingUser['id'];
+            $userStmt = $conn->prepare("UPDATE `crm_users` SET password_hash = ? WHERE id = ?");
+            $userStmt->bind_param('si', $pendingHash, $userId);
+        } else {
+            $userStmt = $conn->prepare("INSERT INTO `crm_users` (username, email, password_hash, role) VALUES (?, ?, ?, 'member')");
+            $userStmt->bind_param('sss', $username, $email, $pendingHash);
+        }
+        $userStmt->execute();
+        $userStmt->close();
+    }
     if ($action === 'update' && $stmt->affected_rows === 0) respond(['success'=>false,'message'=>'Record not found or unchanged.'], 404);
     respond(['success'=>true,'id'=>$id,'record'=>$record]);
 }

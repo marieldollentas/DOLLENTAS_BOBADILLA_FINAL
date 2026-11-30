@@ -258,7 +258,12 @@ if ($action === 'reset_password') {
             $conn->rollback();
             respond(['success'=>false,'message'=>'Member account could not be read.'], 500);
         }
-        $record['password'] = $newPassword;
+        unset($record['password']);
+        $passwordHash = password_hash($newPassword, PASSWORD_DEFAULT);
+        if ($passwordHash === false) {
+            $conn->rollback();
+            respond(['success'=>false,'message'=>'Could not hash the new password.'], 500);
+        }
         $json = json_encode($record, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
         if ($json === false) {
             $conn->rollback();
@@ -269,6 +274,24 @@ if ($action === 'reset_password') {
         $updateMember->bind_param('ss', $json, $recordId);
         $updateMember->execute();
         $updateMember->close();
+
+        $username = (string)($record['username'] ?? $record['keyFob'] ?? $memberRef);
+        $email = (string)($record['email'] ?? '');
+        $userStmt = $conn->prepare("SELECT id FROM `crm_users` WHERE LOWER(username) = LOWER(?) LIMIT 1");
+        $userStmt->bind_param('s', $username);
+        $userStmt->execute();
+        $existingUser = $userStmt->get_result()->fetch_assoc();
+        $userStmt->close();
+        if ($existingUser) {
+            $userId = (int)$existingUser['id'];
+            $userStmt = $conn->prepare("UPDATE `crm_users` SET password_hash = ? WHERE id = ?");
+            $userStmt->bind_param('si', $passwordHash, $userId);
+        } else {
+            $userStmt = $conn->prepare("INSERT INTO `crm_users` (username, email, password_hash, role) VALUES (?, ?, ?, 'member')");
+            $userStmt->bind_param('sss', $username, $email, $passwordHash);
+        }
+        $userStmt->execute();
+        $userStmt->close();
 
         $authRowId = (int)$tokenRow['id'];
         $useToken = $conn->prepare("UPDATE `crm_password_resets` SET used_at = NOW() WHERE id = ?");

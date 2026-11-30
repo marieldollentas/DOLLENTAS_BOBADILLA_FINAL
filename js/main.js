@@ -882,7 +882,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     if (loginForm) {
-        loginForm.addEventListener("submit", (e) => {
+        loginForm.addEventListener("submit", async (e) => {
             e.preventDefault();
             const username = document.getElementById("loginUsername").value.trim();
             const password = document.getElementById("loginPassword").value;
@@ -901,27 +901,23 @@ document.addEventListener("DOMContentLoaded", () => {
                 return;
             }
 
-            const customers = JSON.parse(localStorage.getItem("crmCustomers") || "[]");
-            const customer = customers.find(c => c.username === username && c.password === password);
-            if (!customer) {
+            try {
+                const response = await fetch("api/auth.php", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ action: "login", username, password })
+                });
+                const result = await response.json().catch(() => ({}));
+                if (!response.ok || !result.success) {
+                    throw new Error(result.message || "Invalid username or password");
+                }
+                sessionStorage.setItem("crmRole", "customer");
+                sessionStorage.setItem("crmCurrentUser", result.username || username);
+                location.href = "customer.html";
+            } catch (err) {
                 errorEl.style.color = "";
-                errorEl.textContent = "Invalid username or password";
-                return;
+                errorEl.textContent = err && err.message ? err.message : "Invalid username or password";
             }
-
-            // Archiving retires the membership, so the archived account is
-            // refused here. Credentials are checked first so the message never
-            // reveals that an account exists. Restoring the record clears the
-            // flag and lets the member straight back in.
-            if (memberIsArchived(customer)) {
-                errorEl.style.color = "";
-                errorEl.textContent = "This account belongs to a past member and is archived. Please contact the front desk to restore your membership.";
-                return;
-            }
-
-            sessionStorage.setItem("crmRole", "customer");
-            sessionStorage.setItem("crmCurrentUser", username);
-            location.href = "customer.html";
         });
     }
 
@@ -1215,7 +1211,6 @@ document.addEventListener("DOMContentLoaded", () => {
             const member = {
                 username: keyFob,
                 keyFob,
-                password,
                 name,
                 firstName: nameParts.firstName,
                 middleName: nameParts.middleName,
@@ -1241,6 +1236,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     headers: { "Content-Type": "application/json" },
                     body: JSON.stringify({
                         ...member,
+                        password,
                         pin: recoveryPin,
                         pinConfirm,
                         agreeTerms: Boolean(regTermsEl && regTermsEl.checked)

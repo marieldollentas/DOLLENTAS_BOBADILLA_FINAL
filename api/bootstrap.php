@@ -7,7 +7,7 @@ foreach (COLLECTION_TABLES as $key => $table) {
     $items = [];
     while ($row = $rows->fetch_assoc()) {
         $decoded = json_decode($row['data_json'], true);
-        if (is_array($decoded)) $decoded = strip_recovery_fields($decoded);
+        if (is_array($decoded)) $decoded = strip_secret_fields($decoded);
         if ($decoded !== null) $items[$row['record_id']] = $decoded;
     }
     $result[$key] = array_values($items);

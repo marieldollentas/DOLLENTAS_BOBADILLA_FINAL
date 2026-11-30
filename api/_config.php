@@ -71,6 +71,13 @@ function strip_recovery_fields(array $record): array {
     }
     return $record;
 }
+function strip_secret_fields(array $record): array {
+    $record = strip_recovery_fields($record);
+    foreach (array_keys($record) as $key) {
+        if (strtolower((string)$key) === 'password') unset($record[$key]);
+    }
+    return $record;
+}
 function collection_table(string $key): ?string {
     return COLLECTION_TABLES[$key] ?? null;
 }

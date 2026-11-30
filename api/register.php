@@ -93,11 +93,17 @@ $duplicateRow = $duplicate->get_result()->fetch_assoc();
 $duplicate->close();
 if ($duplicateRow) respond(['success'=>false,'message'=>'That Key Fob Number or email is already registered.'], 409);
 
+$userCheck = $conn->prepare("SELECT id FROM `crm_users` WHERE LOWER(username) = LOWER(?) OR LOWER(email) = LOWER(?) LIMIT 1");
+$userCheck->bind_param('ss', $keyFob, $duplicateEmail);
+$userCheck->execute();
+$existingUser = $userCheck->get_result()->fetch_assoc();
+$userCheck->close();
+if ($existingUser) respond(['success'=>false,'message'=>'That Key Fob Number or email is already registered.'], 409);
+
 $fullName = $firstName . ($middleName !== '' ? ' ' . $middleName : '') . ' ' . $lastName . ($suffix !== '' ? ' ' . $suffix : '');
 $record = [
     'username' => $keyFob,
     'keyFob' => $keyFob,
-    'password' => $password,
     'name' => $fullName,
     'firstName' => $firstName,
     'middleName' => $middleName,
@@ -124,6 +130,13 @@ try {
     $memberStmt->bind_param('ss', $recordId, $json);
     $memberStmt->execute();
     $memberStmt->close();
+
+    $passwordHash = password_hash($password, PASSWORD_DEFAULT);
+    if ($passwordHash === false) throw new RuntimeException('Could not hash the password.');
+    $userStmt = $conn->prepare("INSERT INTO `crm_users` (username, email, password_hash, role) VALUES (?, ?, ?, 'member')");
+    $userStmt->bind_param('sss', $keyFob, $email, $passwordHash);
+    $userStmt->execute();
+    $userStmt->close();
 
     $pinHash = password_hash($pin, PASSWORD_DEFAULT);
     if ($pinHash === false) throw new RuntimeException('Could not hash the Recovery PIN.');

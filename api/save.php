@@ -25,7 +25,7 @@ if ($table !== null) {
             }
             $recordId = isset($record['id']) ? (string)$record['id'] : (string)$index;
             if ($recordId === '') $recordId = (string)$index;
-            $record = strip_recovery_fields($record);
+            $record = strip_secret_fields($record);
             $json = json_encode($record, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
             if ($json === false) throw new RuntimeException('Could not encode a record.');
             $insert->bind_param('ss', $recordId, $json);
