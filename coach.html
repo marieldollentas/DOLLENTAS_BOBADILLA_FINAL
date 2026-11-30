@@ -1,0 +1,1014 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="js/backend-sync.js" defer></script>
+    <script src="js/theme.js"></script>
+    <title>Coach Tracker - Anytime Fitness CRM</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <input type="checkbox" id="navToggle" class="nav-toggle" aria-hidden="true" tabindex="-1">
+    <label class="nav-backdrop" for="navToggle" aria-hidden="true"></label>
+
+    <div class="app-container">
+        <aside class="sidebar">
+            <div class="logo-area">
+                <span class="brand-mark" aria-hidden="true">
+                    <svg viewBox="0 0 24 24"><path d="M4 9v6M20 9v6M7 6.5v11M17 6.5v11M7 12h10"/></svg>
+                </span>
+                <div class="logo-text">
+                    <h2>Anytime Fitness</h2>
+                    <p>Branch CRM Portal</p>
+                </div>
+            </div>
+            <nav class="nav-menu">
+                <span class="nav-section-label nav-text">Workspace</span>
+                <a href="index.html" title="Dashboard">
+                    <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>
+                    <span class="nav-text">Dashboard</span>
+                </a>
+                <a href="members.html" title="Customer Directory">
+                    <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 19v-1.5a3.5 3.5 0 0 0-3.5-3.5H6.5A3.5 3.5 0 0 0 3 17.5V19"/><circle cx="9.2" cy="7.5" r="3.2"/><path d="M21 19v-1.5a3.5 3.5 0 0 0-2.6-3.38"/><path d="M16 4.3a3.2 3.2 0 0 1 0 6.2"/></svg>
+                    <span class="nav-text">Customer Directory</span>
+                </a>
+                <a href="pipeline.html" title="Sales Pipeline">
+                    <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17.5l5.5-5.5 3.5 3.5L21 6.5"/><path d="M15.5 6.5H21V12"/></svg>
+                    <span class="nav-text">Sales Pipeline</span>
+                </a>
+                <a href="coach.html" class="active" title="Coach Tracker">
+                    <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M8 3v4M16 3v4M3.5 10h17"/><path d="M12 13.5h.01"/></svg>
+                    <span class="nav-text">Coach Tracker</span>
+                </a>
+                <a href="tickets.html" title="Support &amp; Inquiries">
+                    <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.4"/><path d="M6.1 6.1l3.5 3.5M14.4 14.4l3.5 3.5M17.9 6.1l-3.5 3.5M9.6 14.4l-3.5 3.5"/></svg>
+                    <span class="nav-text">Support &amp; Inquiries</span>
+                </a>
+                <a href="archive.html" title="Archive">
+                    <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="4" rx="1.2"/><path d="M5 8.5v10a1.5 1.5 0 0 0 1.5 1.5h11a1.5 1.5 0 0 0 1.5-1.5v-10"/><path d="M10 12.5h4"/></svg>
+                    <span class="nav-text">Archive</span>
+                </a>
+            </nav>
+            <div class="sidebar-foot">
+                <a href="login.html" onclick="logoutCustomer()" title="Logout">
+                    <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4.5h3.5A1.5 1.5 0 0 1 20 6v12a1.5 1.5 0 0 1-1.5 1.5H15"/><path d="M10 8.5L6 12l4 3.5"/><path d="M6 12h9"/></svg>
+                    <span class="nav-text">Logout</span>
+                </a>
+            </div>
+        </aside>
+
+        <div class="main-wrap">
+            <header class="topbar">
+                <label class="nav-toggle-btn" for="navToggle" title="Toggle navigation">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+                </label>
+
+                <span class="topbar-meta" id="topbarDate"></span>
+
+                <div class="topbar-right">
+                    <!-- Collapsible Notification Bell for Recent Activity -->
+                    <div class="notification-wrap" id="notificationWrap">
+                        <button type="button" class="notification-btn" id="notificationBellBtn" aria-label="Recent Activity Notifications" aria-expanded="false" aria-haspopup="true" title="Recent Activity">
+                            <svg class="bell-icon" viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+                                <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+                            </svg>
+                            <span class="notification-badge" id="notificationBadge" hidden>0</span>
+                        </button>
+
+                        <div class="notification-dropdown" id="notificationDropdown" role="region" aria-label="Recent Activity Notifications" hidden>
+                            <div class="notification-dropdown-head">
+                                <div class="notification-head-left">
+                                    <div class="notification-title-row">
+                                        <h3 class="notification-heading">Recent Activity</h3>
+                                        <span class="notification-count-pill" id="notificationCountPill">0</span>
+                                    </div>
+                                    <p class="notification-sub" id="notificationSub">Latest actions across the CRM</p>
+                                </div>
+                                <div class="notification-head-actions">
+                                    <button type="button" id="activityClearAll" class="activity-clear-btn" title="Clear all notifications">Clear All</button>
+                                    <button type="button" id="activityViewAll" class="activity-view-all" aria-expanded="false" hidden>View All →</button>
+                                </div>
+                            </div>
+                            <div id="recentActivityList" class="activity-list"></div>
+                        </div>
+                    </div>
+
+                    <button type="button" class="theme-toggle" id="themeToggle"
+                            aria-label="Switch to dark mode" aria-pressed="false" title="Switch to dark mode">
+                        <svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 7 7 0 1 0 20 14.5Z"/>
+                        </svg>
+                        <svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" aria-hidden="true">
+                            <circle cx="12" cy="12" r="4"/>
+                            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
+                        </svg>
+                    </button>
+
+                    <div class="user-chip">
+                        <span class="avatar" id="userAvatar">AF</span>
+                        <span class="user-chip-text">
+                            <span class="user-name" id="userProfile">Guest</span>
+                            <span class="user-role" id="userRole">Signed out</span>
+                        </span>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Editable Admin Announcement Banner -->
+            <aside id="adminAnnouncementBanner" class="admin-announcement-bar" aria-label="Branch Announcement"></aside>
+
+            <main class="main-content">
+                <section class="page-header">
+                    <div class="page-header-row">
+                        <div>
+                            <span class="eyebrow">Coaching Operations</span>
+                            <h1>Coach Tracker</h1>
+                            <p>Manage the coaching team, their weekly availability, client assignments and every training session in one place.</p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- SECTION 1: KEY METRICS / OPERATIONAL OVERVIEW -->
+                <header class="coach-section-header">
+                    <div class="section-title-wrap">
+                        <span class="eyebrow">Operational Metrics</span>
+                        <h2>Coaching Overview &amp; Key Metrics</h2>
+                        <p class="section-sub">Real-time coaching capacity, trainer availability, and session volume.</p>
+                    </div>
+                </header>
+
+                <!-- Coach statistics (real values rendered by the js/ modules) -->
+                <section class="stats-grid">
+                    <article class="stat-card">
+                        <div class="stat-top">
+                            <span class="stat-label">Total Coaches</span>
+                            <span class="stat-icon" aria-hidden="true">
+                                <svg viewBox="0 0 24 24"><path d="M15.5 19v-1.5a3.5 3.5 0 0 0-3.5-3.5H6.5A3.5 3.5 0 0 0 3 17.5V19"/><circle cx="9.2" cy="7.5" r="3.2"/><path d="M21 19v-1.5a3.5 3.5 0 0 0-2.6-3.38"/><path d="M16 4.3a3.2 3.2 0 0 1 0 6.2"/></svg>
+                            </span>
+                        </div>
+                        <p class="stat-number" id="coachStatTotal">0</p>
+                        <p class="stat-note">Coaching staff on record</p>
+                    </article>
+
+                    <article class="stat-card">
+                        <div class="stat-top">
+                            <span class="stat-label">Active Coaches</span>
+                            <span class="stat-icon green" aria-hidden="true">
+                                <svg viewBox="0 0 24 24"><path d="M4.5 12.5l4 4 9-9"/><circle cx="12" cy="12" r="8.5"/></svg>
+                            </span>
+                        </div>
+                        <p class="stat-number" id="coachStatActive">0</p>
+                        <p class="stat-note">Available for client assignments</p>
+                    </article>
+
+                    <article class="stat-card">
+                        <div class="stat-top">
+                            <span class="stat-label">Available Now</span>
+                            <span class="stat-icon blue" aria-hidden="true">
+                                <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>
+                            </span>
+                        </div>
+                        <p class="stat-number" id="coachStatAvailable">0</p>
+                        <p class="stat-note">Inside today's working hours</p>
+                    </article>
+
+                    <article class="stat-card">
+                        <div class="stat-top">
+                            <span class="stat-label">Sessions Today</span>
+                            <span class="stat-icon amber" aria-hidden="true">
+                                <svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M8 3v4M16 3v4M3.5 10h17"/><path d="M12 13.5h.01"/></svg>
+                            </span>
+                        </div>
+                        <p class="stat-number warning" id="coachStatSessions">0</p>
+                        <p class="stat-note">Scheduled across the coaching team</p>
+                    </article>
+                </section>
+
+                <!-- SECTION 2: COACH DIRECTORY & ROSTER -->
+                <header class="coach-section-header">
+                    <div class="section-title-wrap">
+                        <span class="eyebrow">Staff Management</span>
+                        <h2>Coach Directory &amp; Roster</h2>
+                        <p class="section-sub">Registered fitness coaches, specializations, contact details, and client workloads.</p>
+                    </div>
+                </header>
+
+                <section class="content-section coach-container" id="coachDirectorySection">
+                    <div class="card-head">
+                        <div>
+                            <h2>Coach Directory &amp; Roster</h2>
+                        </div>
+                        <div class="head-actions">
+                            <span class="card-chip" id="coachDirectoryCount">0 coaches</span>
+                            <button type="button" id="openCoachModal" class="btn-primary">+ Add Coach</button>
+                        </div>
+                    </div>
+
+                    <div class="ticket-filter-bar" style="margin-top: 18px; margin-bottom: 8px;">
+                        <input type="text" id="coachSearch" class="search-input" placeholder="Search by name, email, phone or specialization...">
+                        <select id="filterCoachStatus" class="search-input">
+                            <option value="all">All Statuses</option>
+                            <option value="Active">Active</option>
+                            <option value="On Leave">On Leave</option>
+                        </select>
+                        <select id="filterCoachSpecialization" class="search-input">
+                            <option value="all">All Specializations</option>
+                        </select>
+                    </div>
+
+                    <!-- Bulk Actions Bar for Coach Directory -->
+                    <div id="coachBulkActionBar" class="bulk-action-bar" hidden style="display: none; margin-top: 0; margin-bottom: 16px;">
+                        <div class="bulk-bar-left">
+                            <span class="bulk-selection-count">
+                                <span class="bulk-count-badge" id="coachBulkSelectedCount">0</span>
+                                <span id="coachBulkSelectedLabel">coaches selected</span>
+                            </span>
+                            <button type="button" class="bulk-btn-link" id="coachBulkSelectAllMatchingBtn">Select all matching (<span id="coachBulkTotalMatchingCount">0</span>)</button>
+                            <button type="button" class="bulk-btn-link" id="coachBulkDeselectBtn">Clear selection</button>
+                        </div>
+                        <div class="bulk-bar-actions">
+                            <button type="button" class="btn-bulk btn-bulk-status" id="bulkCoachStatusBtn" title="Change employment status of selected coaches">
+                                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>
+                                <span>Change Status</span>
+                            </button>
+                            <button type="button" class="btn-bulk btn-bulk-tier" id="bulkCoachSpecBtn" title="Update specializations of selected coaches">
+                                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l2.4 4.9 5.4.8-3.9 3.8.9 5.4-4.8-2.5-4.8 2.5.9-5.4-3.9-3.8 5.4-.8Z"/></svg>
+                                <span>Specializations</span>
+                            </button>
+                            <button type="button" class="btn-bulk btn-bulk-reassign" id="bulkCoachReassignBtn" title="Reassign clients from selected coaches">
+                                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>
+                                <span>Reassign Clients</span>
+                            </button>
+                            <button type="button" class="btn-bulk btn-bulk-archive" id="bulkCoachArchiveBtn" title="Archive selected coaches">
+                                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8v13H3V8M1 3h22v5H1zM10 12h4"/></svg>
+                                <span>Archive Selected</span>
+                            </button>
+                            <button type="button" class="bulk-close-btn" id="coachBulkBarCloseBtn" title="Clear selection" aria-label="Clear selection">&times;</button>
+                        </div>
+                    </div>
+
+                    <div class="table-wrap">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th class="th-checkbox">
+                                        <input type="checkbox" id="selectAllCoaches" title="Select all visible coaches" aria-label="Select all visible coaches">
+                                    </th>
+                                    <th>Coach</th>
+                                    <th>Contact Information</th>
+                                    <th>Specializations</th>
+                                    <th>Status</th>
+                                    <th>Clients</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="coachTableBody"></tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- SECTION 3: AVAILABILITY & WEEKLY SCHEDULE -->
+                <header class="coach-section-header">
+                    <div class="section-title-wrap">
+                        <span class="eyebrow">Work Shifts &amp; Time Slots</span>
+                        <h2>Coach Availability &amp; Weekly Schedule</h2>
+                        <p class="section-sub">Weekly working hours, active shifts, and hourly availability per coach.</p>
+                    </div>
+                </header>
+
+                <section class="content-section coach-container" id="coachScheduleSection">
+                    <div class="card-head">
+                        <div>
+                            <h2>Weekly Timetable &amp; Shifts</h2>
+                        </div>
+                        <div class="head-actions">
+                            <select id="scheduleCoach" class="search-input select-compact" aria-label="Select a coach schedule"></select>
+                            <div class="schedule-calendar" id="scheduleCalendar">
+                                <button type="button" id="scheduleCalendarToggle" class="schedule-calendar-toggle" aria-haspopup="true" aria-expanded="false" aria-controls="scheduleCalendarPop">
+                                    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M8 3v4M16 3v4M3.5 10h17"/></svg>
+                                    <span id="scheduleCalendarLabel">Select date</span>
+                                    <svg class="chevron" viewBox="0 0 24 24" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+                                </button>
+                                <div class="schedule-calendar-pop" id="scheduleCalendarPop" hidden></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="schedule-legend">
+                        <span class="badge active">Available</span>
+                        <span class="badge status-badge open">Booked</span>
+                        <span class="badge warning">Unavailable</span>
+                        <span class="card-meta" id="scheduleSummary"></span>
+                    </div>
+
+                    <div class="schedule-wrap">
+                        <table class="schedule-table">
+                            <thead>
+                                <tr id="scheduleHead"></tr>
+                            </thead>
+                            <tbody id="scheduleBody"></tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- SECTION 4: UPCOMING APPOINTMENTS -->
+                <header class="coach-section-header">
+                    <div class="section-title-wrap">
+                        <span class="eyebrow">Confirmed Bookings</span>
+                        <h2>Upcoming Training Appointments</h2>
+                        <p class="section-sub">Personal training sessions scheduled from today onwards across all coaches.</p>
+                    </div>
+                </header>
+
+                <section class="content-section coach-container" id="upcomingSection">
+                    <div class="card-head">
+                        <div>
+                            <h2>Upcoming Appointments</h2>
+                        </div>
+                        <span class="card-chip" id="upcomingCount">0 upcoming</span>
+                    </div>
+                    <div class="table-wrap">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Time</th>
+                                    <th>Client</th>
+                                    <th>Coach</th>
+                                    <th>Training Type</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="upcomingBody"></tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- SECTION 5: CLIENT ASSIGNMENTS -->
+                <header class="coach-section-header">
+                    <div class="section-title-wrap">
+                        <span class="eyebrow">Client Allocation</span>
+                        <h2>Coach-to-Client Assignments</h2>
+                        <p class="section-sub">Pair directory members with personal trainers and manage training allocations.</p>
+                    </div>
+                </header>
+
+                <section class="content-section coach-container" id="clientAssignmentSection">
+                    <div class="card-head">
+                        <div>
+                            <h2>Client Assignment</h2>
+                        </div>
+                        <div class="head-actions">
+                            <select id="assignmentCoach" class="search-input select-compact" aria-label="Select a coach"></select>
+                            <button id="openAssignModal" class="btn-primary">+ Assign Client</button>
+                        </div>
+                    </div>
+
+                    <!-- Bulk Actions Bar for Client Assignment -->
+                    <div id="assignmentBulkActionBar" class="bulk-action-bar" hidden style="display: none; margin-top: 14px; margin-bottom: 16px;">
+                        <div class="bulk-bar-left">
+                            <span class="bulk-selection-count">
+                                <span class="bulk-count-badge" id="assignmentBulkSelectedCount">0</span>
+                                <span id="assignmentBulkSelectedLabel">assignments selected</span>
+                            </span>
+                            <button type="button" class="bulk-btn-link" id="assignmentBulkSelectAllMatchingBtn">Select all matching (<span id="assignmentBulkTotalMatchingCount">0</span>)</button>
+                            <button type="button" class="bulk-btn-link" id="assignmentBulkDeselectBtn">Clear selection</button>
+                        </div>
+                        <div class="bulk-bar-actions">
+                            <button type="button" class="btn-bulk btn-bulk-reassign" id="bulkAssignTransferBtn" title="Reassign selected clients to another coach">
+                                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>
+                                <span>Reassign Coach</span>
+                            </button>
+                            <button type="button" class="btn-bulk btn-bulk-delete" id="bulkAssignRemoveBtn" title="Unassign selected clients from their coaches">
+                                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>
+                                <span>Unassign Selected</span>
+                            </button>
+                            <button type="button" class="bulk-close-btn" id="assignmentBulkBarCloseBtn" title="Clear selection" aria-label="Clear selection">&times;</button>
+                        </div>
+                    </div>
+
+                    <div class="table-wrap">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th class="th-checkbox">
+                                        <input type="checkbox" id="selectAllAssignments" title="Select all visible assignments" aria-label="Select all visible assignments">
+                                    </th>
+                                    <th>Client</th>
+                                    <th>Membership</th>
+                                    <th>Assigned Coach</th>
+                                    <th>Assignment Date</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="assignmentTableBody"></tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- SECTION 6: SESSION TRACKING -->
+                <header class="coach-section-header">
+                    <div class="section-title-wrap">
+                        <span class="eyebrow">Session Logs</span>
+                        <h2>Session Tracking &amp; History</h2>
+                        <p class="section-sub">Log, update, and track 1-hour training sessions, attendance, and coach notes.</p>
+                    </div>
+                </header>
+
+                <section class="content-section coach-container" id="sessionTrackingSection">
+                    <div class="card-head">
+                        <div>
+                            <h2>Session Tracking</h2>
+                        </div>
+                        <button id="openSessionModal" class="btn-primary">+ Create Session</button>
+                    </div>
+
+                    <p class="info-note" style="margin-top: 14px;">All training sessions last for 60 minutes (1 hour) and should only be scheduled within the current month. Past days and dates outside this month are unavailable.</p>
+
+                    <div class="ticket-filter-bar" style="margin-top: 16px; margin-bottom: 16px;">
+                        <input type="text" id="sessionSearch" class="search-input" placeholder="Search by client, coach or training type...">
+                        <select id="filterSessionCoach" class="search-input">
+                            <option value="all">All Coaches</option>
+                        </select>
+                        <select id="filterSessionStatus" class="search-input">
+                            <option value="all">All Session Statuses</option>
+                            <option value="Scheduled">Scheduled</option>
+                            <option value="Completed">Completed</option>
+                            <option value="Missed">Missed</option>
+                            <option value="Cancelled">Cancelled</option>
+                        </select>
+                    </div>
+
+                    <!-- Bulk Actions Bar for Session Tracking -->
+                    <div id="sessionBulkActionBar" class="bulk-action-bar" hidden style="display: none; margin-top: 0; margin-bottom: 16px;">
+                        <div class="bulk-bar-left">
+                            <span class="bulk-selection-count">
+                                <span class="bulk-count-badge" id="sessionBulkSelectedCount">0</span>
+                                <span id="sessionBulkSelectedLabel">sessions selected</span>
+                            </span>
+                            <button type="button" class="bulk-btn-link" id="sessionBulkSelectAllMatchingBtn">Select all matching (<span id="sessionBulkTotalMatchingCount">0</span>)</button>
+                            <button type="button" class="bulk-btn-link" id="sessionBulkDeselectBtn">Clear selection</button>
+                        </div>
+                        <div class="bulk-bar-actions">
+                            <button type="button" class="btn-bulk btn-bulk-status" id="bulkSessionStatusBtn" title="Change status of selected sessions">
+                                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>
+                                <span>Change Status</span>
+                            </button>
+                            <button type="button" class="btn-bulk btn-bulk-reassign" id="bulkSessionReassignBtn" title="Reassign selected sessions to another coach">
+                                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>
+                                <span>Reassign Coach</span>
+                            </button>
+                            <button type="button" class="btn-bulk btn-bulk-archive" id="bulkSessionArchiveBtn" title="Archive finished sessions">
+                                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8v13H3V8M1 3h22v5H1zM10 12h4"/></svg>
+                                <span>Archive Selected</span>
+                            </button>
+                            <button type="button" class="bulk-close-btn" id="sessionBulkBarCloseBtn" title="Clear selection" aria-label="Clear selection">&times;</button>
+                        </div>
+                    </div>
+
+                    <div class="table-wrap">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th class="th-checkbox">
+                                        <input type="checkbox" id="selectAllSessions" title="Select all visible sessions" aria-label="Select all visible sessions">
+                                    </th>
+                                    <th>Client</th>
+                                    <th>Date</th>
+                                    <th>Time</th>
+                                    <th>Training Type</th>
+                                    <th>Status</th>
+                                    <th>Coach</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="sessionTableBody"></tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- SECTION 7: PERFORMANCE & ATTENDANCE ANALYTICS -->
+                <header class="coach-section-header">
+                    <div class="section-title-wrap">
+                        <span class="eyebrow">Performance &amp; Analytics</span>
+                        <h2>Coaching &amp; Member Analytics</h2>
+                        <p class="section-sub">Attendance ratios, completion rates, and workload analytics across coaches and members for any reporting period.</p>
+                    </div>
+                </header>
+
+                <section class="content-section coach-container" id="coachPerformanceSection">
+                    <div class="card-head">
+                        <div>
+                            <h2>Coach Performance Overview</h2>
+                            <p class="card-sub">Workload and attendance for the selected reporting period</p>
+                        </div>
+                        <div class="head-actions">
+                            <input type="date" id="performanceFrom" class="search-input date-compact" aria-label="Reporting period start">
+                            <input type="date" id="performanceTo" class="search-input date-compact" aria-label="Reporting period end">
+                            <select id="performancePeriod" class="search-input select-compact" aria-label="Reporting period">
+                                <option value="week">This Week</option>
+                                <option value="month" selected>This Month</option>
+                                <option value="last30">Last 30 Days</option>
+                                <option value="last90">Last 3 Months</option>
+                                <option value="custom">Custom Date Range</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="dashboard-grid coach-perf-grid" id="performanceGrid"></div>
+                </section>
+
+                <section class="content-section coach-container" id="memberPerformanceSection">
+                    <div class="card-head">
+                        <div>
+                            <h2>Member Performance Overview</h2>
+                            <p class="card-sub">Session attendance and activity for the selected reporting period</p>
+                        </div>
+                        <div class="head-actions">
+                            <input type="date" id="memberPerformanceFrom" class="search-input date-compact" aria-label="Member reporting period start">
+                            <input type="date" id="memberPerformanceTo" class="search-input date-compact" aria-label="Member reporting period end">
+                            <select id="memberPerformancePeriod" class="search-input select-compact" aria-label="Member reporting period">
+                                <option value="week">This Week</option>
+                                <option value="month" selected>This Month</option>
+                                <option value="last30">Last 30 Days</option>
+                                <option value="last90">Last 3 Months</option>
+                                <option value="custom">Custom Date Range</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="dashboard-grid coach-perf-grid" id="memberPerformanceGrid"></div>
+                </section>
+            </main>
+        </div>
+    </div>
+
+    <!-- Add / Edit Coach Modal -->
+    <div id="coachModal" class="modal">
+        <div class="modal-content modal-wide">
+            <span class="close-btn" id="closeCoachModal">&times;</span>
+            <h2 id="coachModalTitle">Add Coach</h2>
+            <form id="coachForm">
+                <input type="hidden" id="coachId">
+                <div class="details-summary">
+                    <div class="form-group">
+                        <label for="coachFirstName">First Name</label>
+                        <input type="text" id="coachFirstName" class="search-input" placeholder="Enter first name" maxlength="50" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="coachMiddleName">Middle Name</label>
+                        <input type="text" id="coachMiddleName" class="search-input" placeholder="Enter middle name" maxlength="50">
+                    </div>
+                    <div class="form-group">
+                        <label for="coachLastName">Last Name</label>
+                        <input type="text" id="coachLastName" class="search-input" placeholder="Enter last name" maxlength="50" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="coachEmail">Email</label>
+                        <input type="email" id="coachEmail" class="search-input" placeholder="e.g. coach@anytimefitness.com" autocomplete="off" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="coachPhone">Phone</label>
+                        <div class="phone-field">
+                            <span class="phone-prefix" aria-hidden="true">
+                                <svg class="phone-flag" viewBox="0 0 30 20" focusable="false">
+                                    <rect width="30" height="10" fill="#0038A8"/>
+                                    <rect y="10" width="30" height="10" fill="#CE1126"/>
+                                    <path d="M0 0 L12.5 10 L0 20 Z" fill="#fff"/>
+                                    <circle cx="3.4" cy="10" r="1.5" fill="#FCD116"/>
+                                    <g fill="#FCD116">
+                                        <path d="M0 -1.15 L0.33 -0.35 L1.09 -0.35 L0.48 0.14 L0.71 0.94 L0 0.45 L-0.71 0.94 L-0.48 0.14 L-1.09 -0.35 L-0.33 -0.35 Z" transform="translate(2.1 3.1)"/>
+                                        <path d="M0 -1.15 L0.33 -0.35 L1.09 -0.35 L0.48 0.14 L0.71 0.94 L0 0.45 L-0.71 0.94 L-0.48 0.14 L-1.09 -0.35 L-0.33 -0.35 Z" transform="translate(2.1 16.9)"/>
+                                        <path d="M0 -1.15 L0.33 -0.35 L1.09 -0.35 L0.48 0.14 L0.71 0.94 L0 0.45 L-0.71 0.94 L-0.48 0.14 L-1.09 -0.35 L-0.33 -0.35 Z" transform="translate(9 10)"/>
+                                    </g>
+                                </svg>
+                                <span>+63</span>
+                            </span>
+                            <input type="tel" id="coachPhone" class="search-input" placeholder="912 345 6789" inputmode="numeric" pattern="\d{10}" title="Enter the 10-digit mobile number after +63" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="coachStatus">Employment Status</label>
+                        <select id="coachStatus" class="search-input">
+                            <option value="Active">Active</option>
+                            <option value="On Leave">On Leave</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Specializations</label>
+                    <div class="day-grid" id="coachSpecializationGrid"></div>
+                </div>
+
+                <div class="form-group">
+                    <label>Working Days</label>
+                    <div class="day-grid" id="coachDayGrid"></div>
+                </div>
+
+                <div class="details-summary">
+                    <div class="form-group">
+                        <label for="coachShiftStart">Working Hours — Start</label>
+                        <select id="coachShiftStart" class="search-input"></select>
+                    </div>
+                    <div class="form-group">
+                        <label for="coachShiftEnd">Working Hours — End</label>
+                        <select id="coachShiftEnd" class="search-input"></select>
+                    </div>
+                </div>
+
+                <p class="error-msg" id="coachFormError"></p>
+
+                <div class="modal-actions">
+                    <button type="button" class="btn-secondary" id="cancelCoachModal">Cancel</button>
+                    <button type="submit" class="btn-primary" id="saveCoachBtn">Save Coach</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Coach Details Modal -->
+    <div id="coachDetailsModal" class="modal">
+        <div class="modal-content modal-wide">
+            <span class="close-btn" id="closeCoachDetails">&times;</span>
+            <div class="details-head">
+                <div>
+                    <h2 id="coachDetailsName">Coach</h2>
+                    <p class="card-sub" id="coachDetailsSpecialty">—</p>
+                </div>
+                <span id="coachDetailsStatus"></span>
+            </div>
+
+            <div class="profile-grid">
+                <div class="profile-item">
+                    <label>Email</label>
+                    <span id="coachDetailsEmail">—</span>
+                </div>
+                <div class="profile-item">
+                    <label>Phone</label>
+                    <span id="coachDetailsPhone">—</span>
+                </div>
+                <div class="profile-item">
+                    <label>Working Days</label>
+                    <span id="coachDetailsDays">—</span>
+                </div>
+                <div class="profile-item">
+                    <label>Working Hours</label>
+                    <span id="coachDetailsHours">—</span>
+                </div>
+                <div class="profile-item">
+                    <label>Assigned Clients</label>
+                    <span id="coachDetailsClients">0</span>
+                </div>
+                <div class="profile-item">
+                    <label>Upcoming Sessions</label>
+                    <span id="coachDetailsUpcoming">0</span>
+                </div>
+                <div class="profile-item">
+                    <label>Completed Sessions</label>
+                    <span id="coachDetailsCompleted">0</span>
+                </div>
+                <div class="profile-item">
+                    <label>Attendance Rate</label>
+                    <span id="coachDetailsAttendance">—</span>
+                </div>
+            </div>
+
+            <div class="rating-row">
+                <span class="stars" id="coachDetailsStars">★★★★★</span>
+                <span id="coachDetailsRating">No ratings yet</span>
+            </div>
+
+            <!-- Ratings are submitted by members in the member portal, so staff
+                 only ever read them here. -->
+            <div class="form-group" style="margin-top:16px;">
+                <label>Member Feedback</label>
+                <div id="coachDetailsFeedback"></div>
+            </div>
+
+            <div class="form-group" style="margin-top:20px;">
+                <label>Assigned Clients</label>
+                <div class="mini-list" id="coachDetailsClientList"></div>
+            </div>
+
+            <div class="form-group">
+                <label>Upcoming Sessions</label>
+                <div class="mini-list" id="coachDetailsUpcomingList"></div>
+            </div>
+
+            <div class="form-group">
+                <label>Recent Session History</label>
+                <div class="mini-list" id="coachDetailsHistory"></div>
+            </div>
+
+            <div class="modal-actions">
+                <button type="button" class="btn-secondary" id="closeCoachDetailsBtn">Close</button>
+                <button type="button" class="btn-primary" id="editFromDetails">Edit Coach</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Assign / Reassign Client Modal -->
+    <div id="assignModal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" id="closeAssignModal">&times;</span>
+            <h2 id="assignModalTitle">Assign Client to Coach</h2>
+            <form id="assignForm">
+                <input type="hidden" id="assignId">
+                <div class="form-group">
+                    <label for="assignClient" id="assignClientLabel">Client (from the Customer Directory)</label>
+                    <select id="assignClient" class="search-input"></select>
+                    <p class="card-meta" id="assignClientHelp" style="margin-top: 4px; display: none;"></p>
+                </div>
+                <div class="form-group">
+                    <label for="assignCoach" id="assignCoachLabel">Coach</label>
+                    <select id="assignCoach" class="search-input"></select>
+                </div>
+                <p class="info-note" id="assignHint"></p>
+                <p class="error-msg" id="assignError"></p>
+                <div class="modal-actions">
+                    <button type="button" class="btn-secondary" id="cancelAssignModal">Cancel</button>
+                    <button type="submit" class="btn-primary" id="saveAssignBtn">Save Assignment</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Create / Edit Training Session Modal -->
+    <div id="sessionModal" class="modal">
+        <div class="modal-content modal-wide">
+            <span class="close-btn" id="closeSessionModal">&times;</span>
+            <h2 id="sessionModalTitle">Create Training Session</h2>
+            <form id="sessionForm">
+                <input type="hidden" id="sessionId">
+                <div class="details-summary">
+                    <div class="form-group">
+                        <label for="sessionCoach">Coach</label>
+                        <select id="sessionCoach" class="search-input"></select>
+                    </div>
+                    <div class="form-group">
+                        <label for="sessionClient">Client</label>
+                        <select id="sessionClient" class="search-input"></select>
+                        <p class="info-note hint" id="sessionClientNote"></p>
+                    </div>
+                    <div class="form-group">
+                        <label for="sessionType">Training Type</label>
+                        <select id="sessionType" class="search-input"></select>
+                        <p class="info-note hint" id="sessionTypeNote"></p>
+                    </div>
+                    <div class="form-group">
+                        <label for="sessionStatus">Session Status</label>
+                        <select id="sessionStatus" class="search-input">
+                            <option value="Scheduled">Scheduled</option>
+                            <option value="Completed">Completed</option>
+                            <option value="Missed">Missed</option>
+                            <option value="Cancelled">Cancelled</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="sessionDate">Session Date</label>
+                        <input type="date" id="sessionDate" class="search-input" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="sessionTime">Session Time</label>
+                        <input type="time" id="sessionTime" class="search-input" step="900" required>
+                        <span class="card-sub" style="display:block; font-size: 11px; margin-top: 4px;">Each training session lasts for 60 minutes (1 hour)</span>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="sessionNotes">Session Notes / Progress Observations</label>
+                    <textarea id="sessionNotes" class="inquiry-input" rows="3" placeholder="e.g. Improved squat depth, add 2.5kg next week"></textarea>
+                </div>
+                <p class="error-msg" id="sessionFormError"></p>
+                <div class="modal-actions">
+                    <button type="button" class="btn-secondary" id="cancelSessionModal">Cancel</button>
+                    <button type="submit" class="btn-primary" id="saveSessionBtn">Save Session</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Client Details / Session History Modal -->
+    <div id="clientDetailsModal" class="modal">
+        <div class="modal-content modal-wide">
+            <span class="close-btn" id="closeClientDetails">&times;</span>
+            <h2 id="clientDetailsName">Client</h2>
+            <div class="profile-grid">
+                <div class="profile-item">
+                    <label>Membership</label>
+                    <span id="clientDetailsStatus">—</span>
+                </div>
+                <div class="profile-item">
+                    <label>Tier</label>
+                    <span id="clientDetailsTier">—</span>
+                </div>
+                <div class="profile-item">
+                    <label>Key Fob Number</label>
+                    <span id="clientDetailsFob">—</span>
+                </div>
+                <div class="profile-item">
+                    <label>Contact</label>
+                    <span id="clientDetailsContact">—</span>
+                </div>
+                <div class="profile-item">
+                    <label>Assigned Coach</label>
+                    <span id="clientDetailsCoach">—</span>
+                </div>
+                <div class="profile-item">
+                    <label>Date Joined</label>
+                    <span id="clientDetailsJoined">—</span>
+                </div>
+            </div>
+            <div class="form-group" style="margin-top:20px;">
+                <label>Session History</label>
+                <div class="mini-list" id="clientHistoryList"></div>
+            </div>
+            <div class="modal-actions">
+                <button type="button" class="btn-renew btn-renew-solid" id="renewClientBtn" style="display: none;">Renew Membership</button>
+                <a class="btn-secondary" id="clientDirectoryLink" href="members.html">Open in Customer Directory</a>
+                <button type="button" class="btn-primary" id="closeClientDetailsBtn">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bulk Change Coach Status Modal -->
+    <div id="bulkCoachStatusModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="bulkCoachStatusTitle">
+        <div class="modal-content modal-medium">
+            <span class="close-btn" id="closeBulkCoachStatusModal" aria-label="Close dialog">&times;</span>
+            <h2 id="bulkCoachStatusTitle">Change Coach Status in Bulk</h2>
+            <p class="card-sub" style="margin-top: 4px;">Update employment status for all selected coaches.</p>
+            <form id="bulkCoachStatusForm" onsubmit="event.preventDefault(); window.confirmBulkCoachStatus();">
+                <div class="bulk-summary-card" id="bulkCoachStatusSummary" style="margin-top: 16px;"></div>
+
+                <div class="form-group" style="margin-top: 16px;">
+                    <label for="bulkCoachStatusSelect">New Employment Status <span style="color: var(--primary);">*</span></label>
+                    <select id="bulkCoachStatusSelect" class="search-input" required>
+                        <option value="Active">Active</option>
+                        <option value="On Leave">On Leave</option>
+                    </select>
+                    <p class="card-meta" style="margin-top: 6px;">Coaches marked "On Leave" remain in records but are barred from accepting new training sessions until reactivated.</p>
+                </div>
+
+                <p class="error-msg" id="bulkCoachStatusError" style="margin-top: 14px; min-height: 20px;"></p>
+
+                <div class="modal-actions">
+                    <button type="button" class="btn-secondary" id="cancelBulkCoachStatusModal">Cancel</button>
+                    <button type="submit" class="btn-primary" id="confirmBulkCoachStatusBtn">Apply Status Change</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Bulk Update Coach Specializations Modal -->
+    <div id="bulkCoachSpecModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="bulkCoachSpecTitle">
+        <div class="modal-content modal-medium">
+            <span class="close-btn" id="closeBulkCoachSpecModal" aria-label="Close dialog">&times;</span>
+            <h2 id="bulkCoachSpecTitle">Update Specializations in Bulk</h2>
+            <p class="card-sub" style="margin-top: 4px;">Assign fitness training specializations to selected coaches.</p>
+            <form id="bulkCoachSpecForm" onsubmit="event.preventDefault(); window.confirmBulkCoachSpec();">
+                <div class="bulk-summary-card" id="bulkCoachSpecSummary" style="margin-top: 16px;"></div>
+
+                <div class="form-group" style="margin-top: 16px;">
+                    <label for="bulkCoachSpecMode">Update Mode <span style="color: var(--primary);">*</span></label>
+                    <select id="bulkCoachSpecMode" class="search-input" required>
+                        <option value="replace">Replace existing specializations with selection</option>
+                        <option value="append">Add selection to existing specializations</option>
+                    </select>
+                </div>
+
+                <div class="form-group" style="margin-top: 16px;">
+                    <label>Select Fitness Specializations <span style="color: var(--primary);">*</span></label>
+                    <div class="day-grid" id="bulkCoachSpecGrid" style="margin-top: 8px;"></div>
+                </div>
+
+                <p class="error-msg" id="bulkCoachSpecError" style="margin-top: 14px; min-height: 20px;"></p>
+
+                <div class="modal-actions">
+                    <button type="button" class="btn-secondary" id="cancelBulkCoachSpecModal">Cancel</button>
+                    <button type="submit" class="btn-primary" id="confirmBulkCoachSpecBtn">Apply Specializations</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Bulk Reassign Clients Modal -->
+    <div id="bulkCoachReassignModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="bulkCoachReassignTitle">
+        <div class="modal-content modal-medium">
+            <span class="close-btn" id="closeBulkCoachReassignModal" aria-label="Close dialog">&times;</span>
+            <h2 id="bulkCoachReassignTitle">Reassign Clients in Bulk</h2>
+            <p class="card-sub" style="margin-top: 4px;">Transfer assigned client workloads from selected coaches to another active trainer or unassign them.</p>
+            <form id="bulkCoachReassignForm" onsubmit="event.preventDefault(); window.confirmBulkCoachReassign();">
+                <div class="bulk-summary-card" id="bulkCoachReassignSummary" style="margin-top: 16px;"></div>
+
+                <div class="form-group" style="margin-top: 16px;">
+                    <label for="bulkCoachReassignTarget">Reassign All Clients To <span style="color: var(--primary);">*</span></label>
+                    <select id="bulkCoachReassignTarget" class="search-input" required></select>
+                    <p class="card-meta" style="margin-top: 6px;">Select an active coach to take over training programs, or choose Unassign to clear trainer pairings.</p>
+                </div>
+
+                <p class="error-msg" id="bulkCoachReassignError" style="margin-top: 14px; min-height: 20px;"></p>
+
+                <div class="modal-actions">
+                    <button type="button" class="btn-secondary" id="cancelBulkCoachReassignModal">Cancel</button>
+                    <button type="submit" class="btn-primary" id="confirmBulkCoachReassignBtn">Reassign Clients</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Bulk Reassign Client Assignments Modal -->
+    <div id="bulkAssignTransferModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="bulkAssignTransferTitle">
+        <div class="modal-content modal-medium">
+            <span class="close-btn" id="closeBulkAssignTransferModal" aria-label="Close dialog">&times;</span>
+            <h2 id="bulkAssignTransferTitle">Reassign Clients in Bulk</h2>
+            <p class="card-sub" style="margin-top: 4px;">Transfer all selected client assignments to an active coach.</p>
+            <form id="bulkAssignTransferForm" onsubmit="event.preventDefault(); window.confirmBulkAssignTransfer();">
+                <div class="bulk-summary-card" id="bulkAssignTransferSummary" style="margin-top: 16px;"></div>
+
+                <div class="form-group" style="margin-top: 16px;">
+                    <label for="bulkAssignTransferTarget">New Assigned Coach <span style="color: var(--primary);">*</span></label>
+                    <select id="bulkAssignTransferTarget" class="search-input" required></select>
+                    <p class="card-meta" style="margin-top: 6px;">Only coaches with Active employment status are eligible to take on client assignments.</p>
+                </div>
+
+                <p class="error-msg" id="bulkAssignTransferError" style="margin-top: 14px; min-height: 20px;"></p>
+
+                <div class="modal-actions">
+                    <button type="button" class="btn-secondary" id="cancelBulkAssignTransferModal">Cancel</button>
+                    <button type="submit" class="btn-primary" id="confirmBulkAssignTransferBtn">Apply Coach Reassignment</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Bulk Change Session Status Modal -->
+    <div id="bulkSessionStatusModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="bulkSessionStatusTitle">
+        <div class="modal-content modal-medium">
+            <span class="close-btn" id="closeBulkSessionStatusModal" aria-label="Close dialog">&times;</span>
+            <h2 id="bulkSessionStatusTitle">Change Session Status in Bulk</h2>
+            <p class="card-sub" style="margin-top: 4px;">Update attendance and completion status for all selected sessions.</p>
+            <form id="bulkSessionStatusForm" onsubmit="event.preventDefault(); window.confirmBulkSessionStatus();">
+                <div class="bulk-summary-card" id="bulkSessionStatusSummary" style="margin-top: 16px;"></div>
+
+                <div class="form-group" style="margin-top: 16px;">
+                    <label for="bulkSessionStatusSelect">New Session Status <span style="color: var(--primary);">*</span></label>
+                    <select id="bulkSessionStatusSelect" class="search-input" required>
+                        <option value="Scheduled">Scheduled</option>
+                        <option value="Completed">Completed</option>
+                        <option value="Missed">Missed</option>
+                        <option value="Cancelled">Cancelled</option>
+                    </select>
+                    <p class="card-meta" style="margin-top: 6px;">Sessions marked Completed or Missed will count towards client and coach attendance analytics.</p>
+                </div>
+
+                <p class="error-msg" id="bulkSessionStatusError" style="margin-top: 14px; min-height: 20px;"></p>
+
+                <div class="modal-actions">
+                    <button type="button" class="btn-secondary" id="cancelBulkSessionStatusModal">Cancel</button>
+                    <button type="submit" class="btn-primary" id="confirmBulkSessionStatusBtn">Apply Status Change</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Bulk Reassign Session Coach Modal -->
+    <div id="bulkSessionReassignModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="bulkSessionReassignTitle">
+        <div class="modal-content modal-medium">
+            <span class="close-btn" id="closeBulkSessionReassignModal" aria-label="Close dialog">&times;</span>
+            <h2 id="bulkSessionReassignTitle">Reassign Sessions in Bulk</h2>
+            <p class="card-sub" style="margin-top: 4px;">Transfer all selected training sessions to another active coach.</p>
+            <form id="bulkSessionReassignForm" onsubmit="event.preventDefault(); window.confirmBulkSessionReassign();">
+                <div class="bulk-summary-card" id="bulkSessionReassignSummary" style="margin-top: 16px;"></div>
+
+                <div class="form-group" style="margin-top: 16px;">
+                    <label for="bulkSessionReassignTarget">New Assigned Coach <span style="color: var(--primary);">*</span></label>
+                    <select id="bulkSessionReassignTarget" class="search-input" required></select>
+                    <p class="card-meta" style="margin-top: 6px;">Only coaches with Active employment status are eligible to take on training sessions.</p>
+                </div>
+
+                <p class="error-msg" id="bulkSessionReassignError" style="margin-top: 14px; min-height: 20px;"></p>
+
+                <div class="modal-actions">
+                    <button type="button" class="btn-secondary" id="cancelBulkSessionReassignModal">Cancel</button>
+                    <button type="submit" class="btn-primary" id="confirmBulkSessionReassignBtn">Apply Coach Reassignment</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="js/utils.js" defer></script>
+    <script src="js/data.js" defer></script>
+    <script src="js/ui.js" defer></script>
+    <script src="js/auth.js" defer></script>
+    <script src="js/members.js" defer></script>
+    <script src="js/leads.js" defer></script>
+    <script src="js/tickets.js" defer></script>
+    <script src="js/coaches.js" defer></script>
+    <script src="js/dashboard.js" defer></script>
+    <script src="js/main.js" defer></script>
+</body>
+</html>

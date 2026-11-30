@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="js/backend-sync.js" defer></script>
+    <script src="js/theme.js"></script>
+    <title>Customer Inquiries &amp; Support - Anytime Fitness CRM</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <input type="checkbox" id="navToggle" class="nav-toggle" aria-hidden="true" tabindex="-1">
+    <label class="nav-backdrop" for="navToggle" aria-hidden="true"></label>
+
+    <div class="app-container">
+        <aside class="sidebar">
+            <div class="logo-area">
+                <span class="brand-mark" aria-hidden="true">
+                    <svg viewBox="0 0 24 24"><path d="M4 9v6M20 9v6M7 6.5v11M17 6.5v11M7 12h10"/></svg>
+                </span>
+                <div class="logo-text">
+                    <h2>Anytime Fitness</h2>
+                    <p>Branch CRM Portal</p>
+                </div>
+            </div>
+            <nav class="nav-menu">
+                <span class="nav-section-label nav-text">Workspace</span>
+                <a href="index.html" title="Dashboard">
+                    <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>
+                    <span class="nav-text">Dashboard</span>
+                </a>
+                <a href="members.html" title="Customer Directory">
+                    <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 19v-1.5a3.5 3.5 0 0 0-3.5-3.5H6.5A3.5 3.5 0 0 0 3 17.5V19"/><circle cx="9.2" cy="7.5" r="3.2"/><path d="M21 19v-1.5a3.5 3.5 0 0 0-2.6-3.38"/><path d="M16 4.3a3.2 3.2 0 0 1 0 6.2"/></svg>
+                    <span class="nav-text">Customer Directory</span>
+                </a>
+                <a href="pipeline.html" title="Sales Pipeline">
+                    <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17.5l5.5-5.5 3.5 3.5L21 6.5"/><path d="M15.5 6.5H21V12"/></svg>
+                    <span class="nav-text">Sales Pipeline</span>
+                </a>
+                <a href="coach.html" title="Coach Tracker">
+                    <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M8 3v4M16 3v4M3.5 10h17"/><path d="M12 13.5h.01"/></svg>
+                    <span class="nav-text">Coach Tracker</span>
+                </a>
+                <a href="tickets.html" class="active" title="Support &amp; Inquiries">
+                    <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.4"/><path d="M6.1 6.1l3.5 3.5M14.4 14.4l3.5 3.5M17.9 6.1l-3.5 3.5M9.6 14.4l-3.5 3.5"/></svg>
+                    <span class="nav-text">Support &amp; Inquiries</span>
+                </a>
+                <a href="archive.html" title="Archive">
+                    <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="4" rx="1.2"/><path d="M5 8.5v10a1.5 1.5 0 0 0 1.5 1.5h11a1.5 1.5 0 0 0 1.5-1.5v-10"/><path d="M10 12.5h4"/></svg>
+                    <span class="nav-text">Archive</span>
+                </a>
+            </nav>
+            <div class="sidebar-foot">
+                <a href="login.html" onclick="logoutCustomer()" title="Logout">
+                    <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4.5h3.5A1.5 1.5 0 0 1 20 6v12a1.5 1.5 0 0 1-1.5 1.5H15"/><path d="M10 8.5L6 12l4 3.5"/><path d="M6 12h9"/></svg>
+                    <span class="nav-text">Logout</span>
+                </a>
+            </div>
+        </aside>
+
+        <div class="main-wrap">
+            <header class="topbar">
+                <label class="nav-toggle-btn" for="navToggle" title="Toggle navigation">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+                </label>
+
+                <span class="topbar-meta" id="topbarDate"></span>
+
+                <div class="topbar-right">
+                    <!-- Collapsible Notification Bell for Recent Activity -->
+                    <div class="notification-wrap" id="notificationWrap">
+                        <button type="button" class="notification-btn" id="notificationBellBtn" aria-label="Recent Activity Notifications" aria-expanded="false" aria-haspopup="true" title="Recent Activity">
+                            <svg class="bell-icon" viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+                                <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+                            </svg>
+                            <span class="notification-badge" id="notificationBadge" hidden>0</span>
+                        </button>
+
+                        <div class="notification-dropdown" id="notificationDropdown" role="region" aria-label="Recent Activity Notifications" hidden>
+                            <div class="notification-dropdown-head">
+                                <div class="notification-head-left">
+                                    <div class="notification-title-row">
+                                        <h3 class="notification-heading">Recent Activity</h3>
+                                        <span class="notification-count-pill" id="notificationCountPill">0</span>
+                                    </div>
+                                    <p class="notification-sub" id="notificationSub">Latest actions across the CRM</p>
+                                </div>
+                                <div class="notification-head-actions">
+                                    <button type="button" id="activityClearAll" class="activity-clear-btn" title="Clear all notifications">Clear All</button>
+                                    <button type="button" id="activityViewAll" class="activity-view-all" aria-expanded="false" hidden>View All →</button>
+                                </div>
+                            </div>
+                            <div id="recentActivityList" class="activity-list"></div>
+                        </div>
+                    </div>
+
+                    <button type="button" class="theme-toggle" id="themeToggle"
+                            aria-label="Switch to dark mode" aria-pressed="false" title="Switch to dark mode">
+                        <svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 7 7 0 1 0 20 14.5Z"/>
+                        </svg>
+                        <svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" aria-hidden="true">
+                            <circle cx="12" cy="12" r="4"/>
+                            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
+                        </svg>
+                    </button>
+
+                    <div class="user-chip">
+                        <span class="avatar" id="userAvatar">AF</span>
+                        <span class="user-chip-text">
+                            <span class="user-name" id="userProfile">Guest</span>
+                            <span class="user-role" id="userRole">Signed out</span>
+                        </span>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Editable Admin Announcement Banner -->
+            <aside id="adminAnnouncementBanner" class="admin-announcement-bar" aria-label="Branch Announcement"></aside>
+
+            <main class="main-content">
+                <section class="page-header">
+                    <div class="page-header-row">
+                        <div>
+                            <span class="eyebrow">Member Care</span>
+                            <h1>Customer Inquiry &amp; Support Tickets Module</h1>
+                            <p>Front desk walk-ins and portal inquiries in one queue, with priority, status and a full comment history.</p>
+                        </div>
+                        <button id="openTicketModal" class="btn-primary">+ Add Walk-in Ticket</button>
+                    </div>
+                </section>
+
+                <!-- Ticket statistics (real values rendered by the js/ modules) -->
+                <section class="stats-grid">
+                    <article class="stat-card clickable" id="cardTicketOpen" data-status-filter="Open" role="button" tabindex="0" title="Click to filter by Open tickets">
+                        <div class="stat-top">
+                            <span class="stat-label">Open Tickets</span>
+                            <span class="stat-icon blue" aria-hidden="true">
+                                <svg viewBox="0 0 24 24"><path d="M20.5 12.5c0 3.6-3.8 6.5-8.5 6.5a9.7 9.7 0 0 1-2.6-.35L4.5 20.5l1.2-3.4A6.3 6.3 0 0 1 3.5 12.5C3.5 8.9 7.3 6 12 6s8.5 2.9 8.5 6.5Z"/><path d="M9 12.5h.01M12 12.5h.01M15 12.5h.01"/></svg>
+                            </span>
+                        </div>
+                        <p class="stat-number" id="ticketStatOpen">0</p>
+                        <p class="stat-note">Waiting for a first response</p>
+                    </article>
+
+                    <article class="stat-card clickable" id="cardTicketProgress" data-status-filter="In Progress" role="button" tabindex="0" title="Click to filter by In Progress tickets">
+                        <div class="stat-top">
+                            <span class="stat-label">In Progress</span>
+                            <span class="stat-icon amber" aria-hidden="true">
+                                <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>
+                            </span>
+                        </div>
+                        <p class="stat-number warning" id="ticketStatProgress">0</p>
+                        <p class="stat-note">Currently being handled by staff</p>
+                    </article>
+
+                    <article class="stat-card clickable" id="cardTicketResolved" data-status-filter="Resolved" role="button" tabindex="0" title="Click to filter by Resolved tickets">
+                        <div class="stat-top">
+                            <span class="stat-label">Resolved</span>
+                            <span class="stat-icon green" aria-hidden="true">
+                                <svg viewBox="0 0 24 24"><path d="M4.5 12.5l4 4 9-9"/><circle cx="12" cy="12" r="8.5"/></svg>
+                            </span>
+                        </div>
+                        <p class="stat-number" id="ticketStatResolved">0</p>
+                        <p class="stat-note">Closed and archived in this browser</p>
+                    </article>
+                </section>
+
+                <section class="filter-section">
+                    <h3>Search &amp; Filter Support Tickets</h3>
+                    <div class="ticket-filter-bar">
+                        <input type="text" id="ticketSearch" class="search-input" placeholder="Search by name, contact, or issue...">
+                        <select id="filterPriority" class="search-input">
+                            <option value="all">All Priorities</option>
+                            <option value="Not Defined">Not Defined</option>
+                            <option value="Low">Low</option>
+                            <option value="Medium">Medium</option>
+                            <option value="High">High</option>
+                        </select>
+                        <select id="filterStatus" class="search-input">
+                            <option value="all">All Statuses</option>
+                            <option value="Open">Open</option>
+                            <option value="In Progress">In Progress</option>
+                            <option value="Resolved">Resolved</option>
+                        </select>
+                        <select id="filterSource" class="search-input">
+                            <option value="all">All Sources</option>
+                            <option value="Staff">Staff Logged / Walk-in</option>
+                            <option value="Portal">Customer Portal</option>
+                        </select>
+                        <label class="filter-checkbox">
+                            <input type="checkbox" id="hideResolved"> Hide Resolved Tickets
+                        </label>
+                        <button type="button" id="resetTicketFilters" class="btn-filter-reset" title="Reset all ticket filters">
+                            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+                            Reset
+                        </button>
+                    </div>
+                </section>
+
+                <section class="content-section" id="staffTicketsSection">
+                    <div class="card-head">
+                        <div>
+                            <h2>Staff Logged Walk-in Tickets</h2>
+                            <p class="card-sub">Requests captured at the front desk</p>
+                        </div>
+                        <span class="card-chip" id="staffTicketCount">0 tickets</span>
+                    </div>
+
+                    <!-- Bulk Actions Bar for Staff Logged Walk-in Tickets -->
+                    <div id="staffTicketBulkActionBar" class="bulk-action-bar" hidden style="display: none; margin-top: 14px; margin-bottom: 16px;">
+                        <div class="bulk-bar-left">
+                            <span class="bulk-selection-count">
+                                <span class="bulk-count-badge" id="staffTicketBulkSelectedCount">0</span>
+                                <span id="staffTicketBulkSelectedLabel">tickets selected</span>
+                            </span>
+                            <button type="button" class="bulk-btn-link" id="staffTicketBulkSelectAllMatchingBtn">Select all matching (<span id="staffTicketBulkTotalMatchingCount">0</span>)</button>
+                            <button type="button" class="bulk-btn-link" id="staffTicketBulkDeselectBtn">Clear selection</button>
+                        </div>
+                        <div class="bulk-bar-actions">
+                            <button type="button" class="btn-bulk btn-bulk-status" id="bulkStaffTicketStatusBtn" title="Change status of selected tickets">
+                                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>
+                                <span>Change Status</span>
+                            </button>
+                            <button type="button" class="btn-bulk btn-bulk-tier" id="bulkStaffTicketPriorityBtn" title="Change priority of selected tickets">
+                                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l2.4 4.9 5.4.8-3.9 3.8.9 5.4-4.8-2.5-4.8 2.5.9-5.4-3.9-3.8 5.4-.8Z"/></svg>
+                                <span>Change Priority</span>
+                            </button>
+                            <button type="button" class="btn-bulk btn-bulk-archive" id="bulkStaffTicketArchiveBtn" title="Archive selected tickets">
+                                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8v13H3V8M1 3h22v5H1zM10 12h4"/></svg>
+                                <span>Archive Selected</span>
+                            </button>
+                            <button type="button" class="bulk-close-btn" id="staffTicketBulkBarCloseBtn" title="Clear selection" aria-label="Clear selection">&times;</button>
+                        </div>
+                    </div>
+
+                    <div class="table-wrap">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th class="th-checkbox">
+                                        <input type="checkbox" id="selectAllStaffTickets" title="Select all visible tickets" aria-label="Select all visible tickets">
+                                    </th>
+                                    <th>Date Logged</th>
+                                    <th>Customer Name</th>
+                                    <th>Contact Info</th>
+                                    <th>Issue Description</th>
+                                    <th>Priority</th>
+                                    <th>Status</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="staffTicketsBody"></tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <section class="content-section" id="customerInquiriesSection">
+                    <div class="card-head">
+                        <div>
+                            <h2>Customer Portal Inquiries</h2>
+                            <p class="card-sub">Inquiries submitted by customers from the member portal, including their contact details.</p>
+                        </div>
+                        <span class="card-chip" id="customerInquiryCount">0 inquiries</span>
+                    </div>
+
+                    <!-- Bulk Actions Bar for Customer Portal Inquiries -->
+                    <div id="customerInquiryBulkActionBar" class="bulk-action-bar" hidden style="display: none; margin-top: 14px; margin-bottom: 16px;">
+                        <div class="bulk-bar-left">
+                            <span class="bulk-selection-count">
+                                <span class="bulk-count-badge" id="customerInquiryBulkSelectedCount">0</span>
+                                <span id="customerInquiryBulkSelectedLabel">inquiries selected</span>
+                            </span>
+                            <button type="button" class="bulk-btn-link" id="customerInquiryBulkSelectAllMatchingBtn">Select all matching (<span id="customerInquiryBulkTotalMatchingCount">0</span>)</button>
+                            <button type="button" class="bulk-btn-link" id="customerInquiryBulkDeselectBtn">Clear selection</button>
+                        </div>
+                        <div class="bulk-bar-actions">
+                            <button type="button" class="btn-bulk btn-bulk-status" id="bulkCustomerInquiryStatusBtn" title="Change status of selected inquiries">
+                                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>
+                                <span>Change Status</span>
+                            </button>
+                            <button type="button" class="btn-bulk btn-bulk-tier" id="bulkCustomerInquiryPriorityBtn" title="Change priority of selected inquiries">
+                                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l2.4 4.9 5.4.8-3.9 3.8.9 5.4-4.8-2.5-4.8 2.5.9-5.4-3.9-3.8 5.4-.8Z"/></svg>
+                                <span>Change Priority</span>
+                            </button>
+                            <button type="button" class="btn-bulk btn-bulk-archive" id="bulkCustomerInquiryArchiveBtn" title="Archive selected inquiries">
+                                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8v13H3V8M1 3h22v5H1zM10 12h4"/></svg>
+                                <span>Archive Selected</span>
+                            </button>
+                            <button type="button" class="bulk-close-btn" id="customerInquiryBulkBarCloseBtn" title="Clear selection" aria-label="Clear selection">&times;</button>
+                        </div>
+                    </div>
+
+                    <div class="table-wrap">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th class="th-checkbox">
+                                        <input type="checkbox" id="selectAllCustomerInquiries" title="Select all visible inquiries" aria-label="Select all visible inquiries">
+                                    </th>
+                                    <th>Date Logged</th>
+                                    <th>Customer Name</th>
+                                    <th>Contact Info</th>
+                                    <th>Issue Description</th>
+                                    <th>Priority</th>
+                                    <th>Status</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="customerInquiriesBody"></tbody>
+                        </table>
+                    </div>
+                </section>
+            </main>
+        </div>
+    </div>
+
+    <!-- Add Walk-in Ticket Modal -->
+    <div id="ticketModal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" id="closeTicketModal">&times;</span>
+            <h2>Log Walk-in Ticket</h2>
+            <form id="ticketForm">
+                <div class="name-fields">
+                    <div class="form-group">
+                        <label for="ticketFirstName">First Name</label>
+                        <input type="text" id="ticketFirstName" class="search-input" placeholder="Enter first name" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="ticketMiddleName">Middle Name</label>
+                        <input type="text" id="ticketMiddleName" class="search-input" placeholder="Enter middle name">
+                    </div>
+                    <div class="form-group">
+                        <label for="ticketLastName">Last Name</label>
+                        <input type="text" id="ticketLastName" class="search-input" placeholder="Enter last name" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="ticketContact">Contact Info (email / phone)</label>
+                    <input type="text" id="ticketContact" class="search-input" placeholder="Email or phone number">
+                </div>
+                <div class="form-group">
+                    <label for="ticketPriority">Priority</label>
+                    <select id="ticketPriority" class="search-input">
+                        <option value="Low">Low</option>
+                        <option value="Medium" selected>Medium</option>
+                        <option value="High">High</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="ticketStatus">Status</label>
+                    <select id="ticketStatus" class="search-input">
+                        <option value="Open" selected>Open</option>
+                        <option value="In Progress">In Progress</option>
+                        <option value="Resolved">Resolved</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="ticketIssue">Issue Description</label>
+                    <textarea id="ticketIssue" class="inquiry-input" rows="3" placeholder="Describe the issue or request" required></textarea>
+                </div>
+                <div class="modal-actions">
+                    <button type="submit" class="btn-primary">Save Ticket</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Ticket Details / Comment-Reply Dialog -->
+    <div id="ticketDetailsModal" class="modal">
+        <div class="modal-content modal-wide">
+            <span class="close-btn" id="closeDetailsModal">&times;</span>
+            <h2 id="detailsTitle">Ticket Details</h2>
+
+            <div class="details-summary">
+                <div class="form-group">
+                    <label>Customer</label>
+                    <p id="detailsName" class="dialog-preview"></p>
+                </div>
+                <div class="form-group">
+                    <label>Contact Info</label>
+                    <p id="detailsContact" class="dialog-preview"></p>
+                </div>
+                <div class="form-group">
+                    <label>Date Logged</label>
+                    <p id="detailsDate" class="dialog-preview"></p>
+                </div>
+                <div class="form-group">
+                    <label for="detailsPriority">Priority</label>
+                    <select id="detailsPriority" class="search-input">
+                        <option value="Not Defined">Not Defined</option>
+                        <option value="Low">Low</option>
+                        <option value="Medium">Medium</option>
+                        <option value="High">High</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="detailsStatus">Status</label>
+                    <select id="detailsStatus" class="search-input">
+                        <option value="Open">Open</option>
+                        <option value="In Progress">In Progress</option>
+                        <option value="Resolved">Resolved</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Issue / Message</label>
+                <p id="detailsIssue" class="dialog-preview"></p>
+            </div>
+
+            <div class="form-group">
+                <label id="detailsThreadLabel">Comments</label>
+                <div id="detailsThread" class="ticket-thread"></div>
+            </div>
+
+            <div class="form-group">
+                <label id="detailsActionLabel" for="detailsComment">Add Comment</label>
+                <div class="staff-comment-author-bar">
+                    <div class="staff-author-avatar-chip">
+                        <span class="avatar has-photo" id="detailsStaffAvatarPreview" title="Admin Profile Picture">
+                            <img id="detailsStaffAvatarImg" src="" alt="Admin Profile Picture">
+                        </span>
+                    </div>
+                    <input type="text" id="detailsStaffName" class="search-input" placeholder="Enter your name before commenting / replying" style="flex:1;">
+                </div>
+                <textarea id="detailsComment" class="inquiry-input" rows="3" placeholder="Write a comment..." style="margin-top:4px;"></textarea>
+            </div>
+
+            <div class="modal-actions">
+                <button id="confirmDetailsUpdate" class="btn-primary">Save Update</button>
+                <button id="archiveFromDetails" class="btn-archive">Archive Ticket</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Archive Confirmation Dialog -->
+    <div id="archiveConfirmModal" class="modal">
+        <div class="modal-content modal-small">
+            <span class="close-btn" id="closeArchiveModal">&times;</span>
+            <h2>Archive Ticket</h2>
+            <div>
+                <p id="archiveConfirmMessage">Archive this resolved ticket?</p>
+                <p class="card-meta">It leaves the active queue but stays on file in the Archive page.</p>
+            </div>
+            <div class="modal-actions">
+                <button id="cancelArchiveBtn" class="btn-secondary">Cancel</button>
+                <button id="confirmArchiveBtn" class="btn-primary">Archive</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bulk Change Staff Ticket Status Modal -->
+    <div id="bulkStaffTicketStatusModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="bulkStaffTicketStatusTitle">
+        <div class="modal-content modal-medium">
+            <span class="close-btn" id="closeBulkStaffTicketStatusModal" aria-label="Close dialog">&times;</span>
+            <h2 id="bulkStaffTicketStatusTitle">Change Ticket Status in Bulk</h2>
+            <p class="card-sub" style="margin-top: 4px;">Update ticket resolution status for all selected staff walk-in tickets.</p>
+            <form id="bulkStaffTicketStatusForm" onsubmit="event.preventDefault(); window.confirmBulkStaffTicketStatus();">
+                <div class="bulk-summary-card" id="bulkStaffTicketStatusSummary" style="margin-top: 16px;"></div>
+
+                <div class="form-group" style="margin-top: 16px;">
+                    <label for="bulkStaffTicketStatusSelect">New Ticket Status <span style="color: var(--primary);">*</span></label>
+                    <select id="bulkStaffTicketStatusSelect" class="search-input" required>
+                        <option value="Open">Open</option>
+                        <option value="In Progress">In Progress</option>
+                        <option value="Resolved">Resolved</option>
+                    </select>
+                </div>
+
+                <p class="error-msg" id="bulkStaffTicketStatusError" style="margin-top: 14px; min-height: 20px;"></p>
+
+                <div class="modal-actions">
+                    <button type="button" class="btn-secondary" id="cancelBulkStaffTicketStatusModal">Cancel</button>
+                    <button type="submit" class="btn-primary" id="confirmBulkStaffTicketStatusBtn">Apply Status Change</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Bulk Change Staff Ticket Priority Modal -->
+    <div id="bulkStaffTicketPriorityModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="bulkStaffTicketPriorityTitle">
+        <div class="modal-content modal-medium">
+            <span class="close-btn" id="closeBulkStaffTicketPriorityModal" aria-label="Close dialog">&times;</span>
+            <h2 id="bulkStaffTicketPriorityTitle">Change Ticket Priority in Bulk</h2>
+            <p class="card-sub" style="margin-top: 4px;">Update urgency priority for all selected staff walk-in tickets.</p>
+            <form id="bulkStaffTicketPriorityForm" onsubmit="event.preventDefault(); window.confirmBulkStaffTicketPriority();">
+                <div class="bulk-summary-card" id="bulkStaffTicketPrioritySummary" style="margin-top: 16px;"></div>
+
+                <div class="form-group" style="margin-top: 16px;">
+                    <label for="bulkStaffTicketPrioritySelect">New Ticket Priority <span style="color: var(--primary);">*</span></label>
+                    <select id="bulkStaffTicketPrioritySelect" class="search-input" required>
+                        <option value="Not Defined">Not Defined</option>
+                        <option value="Low">Low</option>
+                        <option value="Medium">Medium</option>
+                        <option value="High">High</option>
+                    </select>
+                </div>
+
+                <p class="error-msg" id="bulkStaffTicketPriorityError" style="margin-top: 14px; min-height: 20px;"></p>
+
+                <div class="modal-actions">
+                    <button type="button" class="btn-secondary" id="cancelBulkStaffTicketPriorityModal">Cancel</button>
+                    <button type="submit" class="btn-primary" id="confirmBulkStaffTicketPriorityBtn">Apply Priority Change</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Bulk Change Customer Inquiry Status Modal -->
+    <div id="bulkCustomerInquiryStatusModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="bulkCustomerInquiryStatusTitle">
+        <div class="modal-content modal-medium">
+            <span class="close-btn" id="closeBulkCustomerInquiryStatusModal" aria-label="Close dialog">&times;</span>
+            <h2 id="bulkCustomerInquiryStatusTitle">Change Inquiry Status in Bulk</h2>
+            <p class="card-sub" style="margin-top: 4px;">Update resolution status for all selected customer portal inquiries.</p>
+            <form id="bulkCustomerInquiryStatusForm" onsubmit="event.preventDefault(); window.confirmBulkCustomerInquiryStatus();">
+                <div class="bulk-summary-card" id="bulkCustomerInquiryStatusSummary" style="margin-top: 16px;"></div>
+
+                <div class="form-group" style="margin-top: 16px;">
+                    <label for="bulkCustomerInquiryStatusSelect">New Inquiry Status <span style="color: var(--primary);">*</span></label>
+                    <select id="bulkCustomerInquiryStatusSelect" class="search-input" required>
+                        <option value="Open">Open</option>
+                        <option value="In Progress">In Progress</option>
+                        <option value="Resolved">Resolved</option>
+                    </select>
+                </div>
+
+                <p class="error-msg" id="bulkCustomerInquiryStatusError" style="margin-top: 14px; min-height: 20px;"></p>
+
+                <div class="modal-actions">
+                    <button type="button" class="btn-secondary" id="cancelBulkCustomerInquiryStatusModal">Cancel</button>
+                    <button type="submit" class="btn-primary" id="confirmBulkCustomerInquiryStatusBtn">Apply Status Change</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Bulk Change Customer Inquiry Priority Modal -->
+    <div id="bulkCustomerInquiryPriorityModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="bulkCustomerInquiryPriorityTitle">
+        <div class="modal-content modal-medium">
+            <span class="close-btn" id="closeBulkCustomerInquiryPriorityModal" aria-label="Close dialog">&times;</span>
+            <h2 id="bulkCustomerInquiryPriorityTitle">Change Inquiry Priority in Bulk</h2>
+            <p class="card-sub" style="margin-top: 4px;">Update urgency priority for all selected customer portal inquiries.</p>
+            <form id="bulkCustomerInquiryPriorityForm" onsubmit="event.preventDefault(); window.confirmBulkCustomerInquiryPriority();">
+                <div class="bulk-summary-card" id="bulkCustomerInquiryPrioritySummary" style="margin-top: 16px;"></div>
+
+                <div class="form-group" style="margin-top: 16px;">
+                    <label for="bulkCustomerInquiryPrioritySelect">New Inquiry Priority <span style="color: var(--primary);">*</span></label>
+                    <select id="bulkCustomerInquiryPrioritySelect" class="search-input" required>
+                        <option value="Not Defined">Not Defined</option>
+                        <option value="Low">Low</option>
+                        <option value="Medium">Medium</option>
+                        <option value="High">High</option>
+                    </select>
+                </div>
+
+                <p class="error-msg" id="bulkCustomerInquiryPriorityError" style="margin-top: 14px; min-height: 20px;"></p>
+
+                <div class="modal-actions">
+                    <button type="button" class="btn-secondary" id="cancelBulkCustomerInquiryPriorityModal">Cancel</button>
+                    <button type="submit" class="btn-primary" id="confirmBulkCustomerInquiryPriorityBtn">Apply Priority Change</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="js/utils.js" defer></script>
+    <script src="js/data.js" defer></script>
+    <script src="js/ui.js" defer></script>
+    <script src="js/auth.js" defer></script>
+    <script src="js/members.js" defer></script>
+    <script src="js/leads.js" defer></script>
+    <script src="js/tickets.js" defer></script>
+    <script src="js/coaches.js" defer></script>
+    <script src="js/dashboard.js" defer></script>
+    <script src="js/main.js" defer></script>
+</body>
+</html>

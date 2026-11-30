@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="js/backend-sync.js" defer></script>
+    <script src="js/theme.js"></script>
+    <title>Anytime Fitness - CRM Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <input type="checkbox" id="navToggle" class="nav-toggle" aria-hidden="true" tabindex="-1">
+    <label class="nav-backdrop" for="navToggle" aria-hidden="true"></label>
+
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="logo-area">
+                <span class="brand-mark" aria-hidden="true">
+                    <svg viewBox="0 0 24 24"><path d="M4 9v6M20 9v6M7 6.5v11M17 6.5v11M7 12h10"/></svg>
+                </span>
+                <div class="logo-text">
+                    <h2>Anytime Fitness</h2>
+                    <p>Branch CRM Portal</p>
+                </div>
+            </div>
+            <nav class="nav-menu">
+                <span class="nav-section-label nav-text">Workspace</span>
+                <a href="index.html" class="active" title="Dashboard">
+                    <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>
+                    <span class="nav-text">Dashboard</span>
+                </a>
+                <a href="members.html" title="Customer Directory">
+                    <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 19v-1.5a3.5 3.5 0 0 0-3.5-3.5H6.5A3.5 3.5 0 0 0 3 17.5V19"/><circle cx="9.2" cy="7.5" r="3.2"/><path d="M21 19v-1.5a3.5 3.5 0 0 0-2.6-3.38"/><path d="M16 4.3a3.2 3.2 0 0 1 0 6.2"/></svg>
+                    <span class="nav-text">Customer Directory</span>
+                </a>
+                <a href="pipeline.html" title="Sales Pipeline">
+                    <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17.5l5.5-5.5 3.5 3.5L21 6.5"/><path d="M15.5 6.5H21V12"/></svg>
+                    <span class="nav-text">Sales Pipeline</span>
+                </a>
+                <a href="coach.html" title="Coach Tracker">
+                    <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M8 3v4M16 3v4M3.5 10h17"/><path d="M12 13.5h.01"/></svg>
+                    <span class="nav-text">Coach Tracker</span>
+                </a>
+                <a href="tickets.html" title="Support &amp; Inquiries">
+                    <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.4"/><path d="M6.1 6.1l3.5 3.5M14.4 14.4l3.5 3.5M17.9 6.1l-3.5 3.5M9.6 14.4l-3.5 3.5"/></svg>
+                    <span class="nav-text">Support &amp; Inquiries</span>
+                </a>
+                <a href="archive.html" title="Archive">
+                    <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="4" rx="1.2"/><path d="M5 8.5v10a1.5 1.5 0 0 0 1.5 1.5h11a1.5 1.5 0 0 0 1.5-1.5v-10"/><path d="M10 12.5h4"/></svg>
+                    <span class="nav-text">Archive</span>
+                </a>
+            </nav>
+            <div class="sidebar-foot">
+                <a href="login.html" onclick="logoutCustomer()" title="Logout">
+                    <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4.5h3.5A1.5 1.5 0 0 1 20 6v12a1.5 1.5 0 0 1-1.5 1.5H15"/><path d="M10 8.5L6 12l4 3.5"/><path d="M6 12h9"/></svg>
+                    <span class="nav-text">Logout</span>
+                </a>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <div class="main-wrap">
+            <header class="topbar">
+                <label class="nav-toggle-btn" for="navToggle" title="Toggle navigation">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+                </label>
+
+                <span class="topbar-meta" id="topbarDate"></span>
+
+                <div class="topbar-right">
+                    <!-- Collapsible Notification Bell for Recent Activity -->
+                    <div class="notification-wrap" id="notificationWrap">
+                        <button type="button" class="notification-btn" id="notificationBellBtn" aria-label="Recent Activity Notifications" aria-expanded="false" aria-haspopup="true" title="Recent Activity">
+                            <svg class="bell-icon" viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+                                <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+                            </svg>
+                            <span class="notification-badge" id="notificationBadge" hidden>0</span>
+                        </button>
+
+                        <div class="notification-dropdown" id="notificationDropdown" role="region" aria-label="Recent Activity Notifications" hidden>
+                            <div class="notification-dropdown-head">
+                                <div class="notification-head-left">
+                                    <div class="notification-title-row">
+                                        <h3 class="notification-heading">Recent Activity</h3>
+                                        <span class="notification-count-pill" id="notificationCountPill">0</span>
+                                    </div>
+                                    <p class="notification-sub" id="notificationSub">Latest actions across the CRM</p>
+                                </div>
+                                <div class="notification-head-actions">
+                                    <button type="button" id="activityClearAll" class="activity-clear-btn" title="Clear all notifications">Clear All</button>
+                                    <button type="button" id="activityViewAll" class="activity-view-all" aria-expanded="false" hidden>View All →</button>
+                                </div>
+                            </div>
+                            <div id="recentActivityList" class="activity-list"></div>
+                        </div>
+                    </div>
+
+                    <button type="button" class="theme-toggle" id="themeToggle"
+                            aria-label="Switch to dark mode" aria-pressed="false" title="Switch to dark mode">
+                        <svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 7 7 0 1 0 20 14.5Z"/>
+                        </svg>
+                        <svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" aria-hidden="true">
+                            <circle cx="12" cy="12" r="4"/>
+                            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
+                        </svg>
+                    </button>
+
+                    <div class="user-chip">
+                        <span class="avatar" id="userAvatar">AF</span>
+                        <span class="user-chip-text">
+                            <span class="user-name" id="userProfile">Guest</span>
+                            <span class="user-role" id="userRole">Signed out</span>
+                        </span>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Editable Admin Announcement Banner -->
+            <aside id="adminAnnouncementBanner" class="admin-announcement-bar" aria-label="Branch Announcement"></aside>
+
+            <main class="main-content">
+                <!-- Dashboard welcome -->
+                <section class="page-header">
+                    <div class="page-header-row">
+                        <div>
+                            <span class="eyebrow">Front Desk Overview</span>
+                            <h1>Welcome back!</h1>
+                            <p>Track your members, memberships, inquiries, and pipeline activity here.</p>
+                        </div>
+                        <div class="head-actions">
+                            <div class="header-dropdown-wrap" id="headerExportDropdownWrap">
+                                <button type="button" id="exportDropdownBtn" class="btn-primary export-dropdown-btn" aria-haspopup="true" aria-expanded="false" title="Export dashboard report">
+                                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11"/><path d="M8 10l4 4 4-4"/><path d="M4.5 16.5v1.5A2.5 2.5 0 0 0 7 20.5h10a2.5 2.5 0 0 0 2.5-2.5v-1.5"/></svg>
+                                    <span>Export</span>
+                                    <svg class="dropdown-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+                                </button>
+                                <div class="header-dropdown-menu" id="headerExportMenu" hidden>
+                                    <button type="button" class="header-dropdown-item" id="exportDashboardCsvBtn" title="Download executive dashboard summary as a CSV spreadsheet">
+                                        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="2"/><path d="M7 8h10M7 12h10M7 16h6"/></svg>
+                                        <span>Export CSV Spreadsheet</span>
+                                    </button>
+                                    <button type="button" class="header-dropdown-item" id="exportDashboardPdfBtn" title="Download the dashboard report as a PDF">
+                                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M16 13H8M16 17H8M10 9H8"/></svg>
+                                        <span>Export PDF Report</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Quick Stats Widgets -->
+                <section class="stats-grid">
+                    <article class="stat-card">
+                        <div class="stat-top">
+                            <span class="stat-label">Total Members</span>
+                            <span class="stat-icon" aria-hidden="true">
+                                <svg viewBox="0 0 24 24"><path d="M15.5 19v-1.5a3.5 3.5 0 0 0-3.5-3.5H6.5A3.5 3.5 0 0 0 3 17.5V19"/><circle cx="9.2" cy="7.5" r="3.2"/><path d="M21 19v-1.5a3.5 3.5 0 0 0-2.6-3.38"/><path d="M16 4.3a3.2 3.2 0 0 1 0 6.2"/></svg>
+                            </span>
+                        </div>
+                        <p class="stat-number" id="statTotal">0</p>
+                        <p class="stat-note">Registered accounts and front desk records</p>
+                    </article>
+
+                    <article class="stat-card">
+                        <div class="stat-top">
+                            <span class="stat-label">Active Members</span>
+                            <span class="stat-icon green" aria-hidden="true">
+                                <svg viewBox="0 0 24 24"><path d="M4.5 12.5l4 4 9-9"/><circle cx="12" cy="12" r="8.5"/></svg>
+                            </span>
+                        </div>
+                        <p class="stat-number" id="statActive">0</p>
+                        <p class="stat-note" id="statActiveNote">Synced from the customer directory</p>
+                    </article>
+
+                    <article class="stat-card">
+                        <div class="stat-top">
+                            <span class="stat-label">Frozen Members</span>
+                            <span class="stat-icon amber" aria-hidden="true">
+                                <svg viewBox="0 0 24 24"><path d="M4 12h16M12 4v16"/><circle cx="12" cy="12" r="8.5"/></svg>
+                            </span>
+                        </div>
+                        <p class="stat-number warning" id="statFrozen">0</p>
+                        <p class="stat-note">Currently frozen memberships</p>
+                    </article>
+
+                    <article class="stat-card">
+                        <div class="stat-top">
+                            <span class="stat-label">Expiring Memberships</span>
+                            <span class="stat-icon amber" aria-hidden="true">
+                                <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>
+                            </span>
+                        </div>
+                        <p class="stat-number warning" id="statExpiring">0</p>
+                        <p class="stat-note" id="statExpiringNote">Renewals due within 30 days</p>
+                    </article>
+
+                    <article class="stat-card">
+                        <div class="stat-top">
+                            <span class="stat-label">Open Inquiries / Tickets</span>
+                            <span class="stat-icon rose" aria-hidden="true">
+                                <svg viewBox="0 0 24 24"><path d="M20.5 12.5c0 3.6-3.8 6.5-8.5 6.5a9.7 9.7 0 0 1-2.6-.35L4.5 20.5l1.2-3.4A6.3 6.3 0 0 1 3.5 12.5C3.5 8.9 7.3 6 12 6s8.5 2.9 8.5 6.5Z"/><path d="M9 12.5h.01M12 12.5h.01M15 12.5h.01"/></svg>
+                            </span>
+                        </div>
+                        <p class="stat-number danger" id="statOpenTickets">0</p>
+                        <p class="stat-note" id="statOpenNote">Walk-in tickets and portal inquiries</p>
+                    </article>
+                </section>
+
+                <!-- Performance Analytics (inline SVG, no external library).
+                     Grouped into labelled sections so related graphs read together,
+                     and each section keeps its own 12-column grid so the cards inside
+                     still line up two-per-row. -->
+                <section class="dashboard-grid">
+
+                    <!-- Section 1: the member base -->
+                    <section class="chart-section span-12">
+                        <header class="chart-section-head">
+                            <h2>Membership Overview</h2>
+                            <p>How healthy the member base is and which plans people hold.</p>
+                        </header>
+                        <div class="dashboard-grid">
+                            <article class="card chart-card span-6">
+                                <div class="card-head">
+                                    <div>
+                                        <h3>Members by Status</h3>
+                                        <p class="card-sub">Share of the directory in each state</p>
+                                    </div>
+                                    <span class="card-chip">Live</span>
+                                </div>
+                                <div class="chart" id="chartMembersStatus"></div>
+                            </article>
+
+                            <article class="card chart-card span-6">
+                                <div class="card-head">
+                                    <div>
+                                        <h3>Members by Membership Tier</h3>
+                                        <p class="card-sub">6, 12 and 18-month plans</p>
+                                    </div>
+                                    <span class="card-chip">Live</span>
+                                </div>
+                                <div class="chart" id="chartMembersTier"></div>
+                            </article>
+                        </div>
+                    </section>
+
+                    <!-- Section 2: front desk load -->
+                    <section class="chart-section span-12">
+                        <header class="chart-section-head">
+                            <h2>Support &amp; Ticket Load</h2>
+                            <p>How ticket volume is trending and how urgent the work is.</p>
+                        </header>
+                        <div class="dashboard-grid">
+                            <article class="card chart-card span-6">
+                                <div class="card-head">
+                                    <div>
+                                        <h3>Tickets Logged per Month</h3>
+                                        <p class="card-sub">Walk-in + portal, last 6 months</p>
+                                    </div>
+                                    <span class="card-chip">6 months</span>
+                                </div>
+                                <div class="chart" id="chartTicketVolume"></div>
+                            </article>
+
+                            <article class="card chart-card span-6">
+                                <div class="card-head">
+                                    <div>
+                                        <h3>Tickets by Priority</h3>
+                                        <p class="card-sub">How urgent incoming requests are</p>
+                                    </div>
+                                    <span class="card-chip">Live</span>
+                                </div>
+                                <div class="chart" id="chartTicketPriority"></div>
+                            </article>
+                        </div>
+                    </section>
+
+                    <!-- Section 3: prospecting -->
+                    <section class="chart-section span-12">
+                        <header class="chart-section-head">
+                            <h2>Sales Pipeline</h2>
+                            <p>Where every prospecting client currently sits in the pipeline.</p>
+                        </header>
+                        <div class="dashboard-grid">
+                            <article class="card chart-card span-12">
+                                <div class="card-head">
+                                    <div>
+                                        <h3>Pipeline Leads by Stage</h3>
+                                        <p class="card-sub">Lead count and monthly value per stage &mdash; Won and Closed are outcomes, not steps</p>
+                                    </div>
+                                    <span class="card-chip">Live</span>
+                                </div>
+                                <div class="chart" id="chartPipelineStages"></div>
+                            </article>
+                        </div>
+                    </section>
+
+                    <!-- Section 4: everything that is not a graph -->
+                    <section class="chart-section span-12">
+                        <header class="chart-section-head">
+                            <h2>Front Desk Activity</h2>
+                            <p>Marketing campaigns and coach coverage.</p>
+                        </header>
+                        <div class="dashboard-grid">
+                    <!-- Marketing Campaigns Section with Social Media Integration -->
+                            <article class="card span-6">
+                                <div class="card-head">
+                                    <div>
+                                        <h3>Active Social Media Marketing Campaigns</h3>
+                                        <p class="card-sub">Embedded Instagram and Facebook posts per campaign</p>
+                                    </div>
+                                    <button id="openCampaignModal" class="btn-primary">+ Add Campaign</button>
+                                </div>
+                                <div class="campaign-search-bar">
+                                    <div class="campaign-search-field">
+                                        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>
+                                        <input type="text" id="campaignSearch" class="search-input" placeholder="Search campaigns and platforms..." aria-label="Search campaigns">
+                                    </div>
+                                </div>
+                                <div id="campaignCards" class="campaign-cards"></div>
+                                <div class="campaign-summary">
+                                    <div class="is-scheduled">
+                                        <span>Scheduled</span>
+                                        <strong id="campaignStatScheduled">0</strong>
+                                    </div>
+                                    <div class="is-running">
+                                        <span>Running Now</span>
+                                        <strong id="campaignStatRunning">0</strong>
+                                    </div>
+                                    <div class="is-completed">
+                                        <span>Completed</span>
+                                        <strong id="campaignStatCompleted">0</strong>
+                                    </div>
+                                </div>
+                            </article>
+
+                            <!-- Coach Tracker: one summary card linking to coach.html -->
+                            <article class="card span-6">
+                                <div class="card-head">
+                                    <div>
+                                        <h3>Coach Tracker</h3>
+                                        <p class="card-sub">Coaching staff, availability and today's sessions</p>
+                                    </div>
+                                    <a class="btn-view" href="coach.html">View Coaches →</a>
+                                </div>
+                                <div class="kpi-strip">
+                                    <div><span>Total Coaches</span><strong id="coachStatTotal">0</strong></div>
+                                    <div><span>Active Coaches</span><strong id="coachStatActive">0</strong></div>
+                                    <div><span>Available Now</span><strong id="coachStatAvailable">0</strong></div>
+                                    <div><span>Sessions Today</span><strong id="coachStatSessions">0</strong></div>
+                                </div>
+                            </article>
+                        </div>
+                    </section>
+                </section>
+            </main>
+        </div>
+    </div>
+
+    <!-- Add / Edit Marketing Campaign Modal -->
+    <div id="campaignModal" class="modal">
+        <div class="modal-content modal-wide">
+            <span class="close-btn" id="closeCampaignModal">&times;</span>
+            <h2 id="campaignModalTitle">Add Marketing Campaign</h2>
+            <form id="campaignForm">
+                <input type="hidden" id="campaignId">
+                <div class="details-summary">
+                    <div class="form-group form-span-all">
+                        <label for="campaignTitle">Campaign Title</label>
+                        <input type="text" id="campaignTitle" class="search-input" placeholder="e.g. Summer Shred Challenge" required>
+                    </div>
+                    <div class="form-group form-span-all">
+                        <label for="campaignPostUrl">Post Link / URL</label>
+                        <!-- type=text rather than type=url: the script parses and normalises this link
+                         itself, so a scheme-less paste such as instagram.com/p/XXXXXX is accepted
+                         and explained in its own words instead of a native browser bubble. -->
+                        <input type="text" inputmode="url" id="campaignPostUrl" class="search-input" placeholder="Paste a post link, e.g. instagram.com/p/XXXXXX" required>
+                        <p class="success-msg" id="campaignPostUrlHint" hidden></p>
+                        <p class="error-msg" id="campaignPostUrlError" hidden></p>
+                        <p class="field-hint">Paste a link to the post (e.g. Instagram, Facebook, Twitter, TikTok, or web link). The platform will be detected automatically and a live preview will be available for supported platforms.</p>
+                    </div>
+                    <div class="form-group">
+                        <label for="campaignPlatform">Platform</label>
+                        <select id="campaignPlatform" class="search-input" required>
+                            <option value="Instagram">Instagram</option>
+                            <option value="Facebook">Facebook</option>
+                            <option value="Twitter">Twitter</option>
+                            <option value="TikTok">TikTok</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+                    <div class="form-group" id="otherPlatformGroup" style="display:none;">
+                        <label for="campaignPlatformOther">Custom Platform</label>
+                        <input type="text" id="campaignPlatformOther" class="search-input" placeholder="e.g. YouTube">
+                    </div>
+                    <div class="form-group">
+                        <label for="campaignStatus">Status</label>
+                        <select id="campaignStatus" class="search-input" required>
+                            <option value="Scheduled">Scheduled</option>
+                            <option value="Running">Running</option>
+                            <option value="Completed">Completed</option>
+                        </select>
+                    </div>
+                    <div class="form-group form-span-all">
+                        <label for="campaignImageUrl">Thumbnail Image URL <span style="color: var(--text-muted); font-size: 11px; font-weight: normal;">(Optional)</span></label>
+                        <input type="url" id="campaignImageUrl" class="search-input" placeholder="https://images.unsplash.com/... (leave blank for default image)">
+                        <p class="field-hint">Optional. If left blank, a default Anytime Fitness workout thumbnail will be used automatically.</p>
+                    </div>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn-secondary" id="cancelCampaignModal">Cancel</button>
+                    <button type="submit" class="btn-primary">Save Campaign</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
+    <script src="js/utils.js" defer></script>
+    <script src="js/data.js" defer></script>
+    <script src="js/ui.js" defer></script>
+    <script src="js/auth.js" defer></script>
+    <script src="js/members.js" defer></script>
+    <script src="js/leads.js" defer></script>
+    <script src="js/tickets.js" defer></script>
+    <script src="js/coaches.js" defer></script>
+    <script src="js/dashboard.js" defer></script>
+    <script src="js/report.js" defer></script>
+    <script src="js/main.js" defer></script>
+</body>
+</html>

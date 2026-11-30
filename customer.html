@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="js/backend-sync.js" defer></script>
+    <script src="js/theme.js"></script>
+    <title>My Membership - Anytime Fitness</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <input type="checkbox" id="navToggle" class="nav-toggle" aria-hidden="true" tabindex="-1">
+    <label class="nav-backdrop" for="navToggle" aria-hidden="true"></label>
+
+    <div class="app-container">
+        <aside class="sidebar">
+            <div class="logo-area">
+                <span class="brand-mark" aria-hidden="true">
+                    <svg viewBox="0 0 24 24"><path d="M4 9v6M20 9v6M7 6.5v11M17 6.5v11M7 12h10"/></svg>
+                </span>
+                <div class="logo-text">
+                    <h2>Anytime Fitness</h2>
+                    <p>Member Portal</p>
+                </div>
+            </div>
+
+            <nav class="nav-menu" aria-label="Member portal pages">
+                <span class="nav-section-label nav-text">My Membership</span>
+                <a href="#profile" class="active" data-portal-target="profile" title="Profile">
+                    <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>
+                    <span class="nav-text">Profile</span>
+                </a>
+                <a href="#coach" data-portal-target="coach" title="Coach">
+                    <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 19v-1.5a3.5 3.5 0 0 0-3.5-3.5H6.5A3.5 3.5 0 0 0 3 17.5V19"/><circle cx="9.2" cy="7.5" r="3.2"/><path d="M21 19v-1.5a3.5 3.5 0 0 0-2.6-3.38"/><path d="M16 4.3a3.2 3.2 0 0 1 0 6.2"/></svg>
+                    <span class="nav-text">Coach</span>
+                </a>
+                <a href="#training" data-portal-target="training" title="Training">
+                    <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6M20 9v6M7 6.5v11M17 6.5v11M7 12h10"/></svg>
+                    <span class="nav-text">Training</span>
+                </a>
+                <a href="#progress" data-portal-target="progress" title="Progress">
+                    <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17.5l5.5-5.5 3.5 3.5L21 6.5"/><path d="M15.5 6.5H21V12"/></svg>
+                    <span class="nav-text">Progress</span>
+                </a>
+                <a href="#support" data-portal-target="support" title="Support">
+                    <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-12.3 7.6L3 21l1.9-5.7A8.5 8.5 0 1 1 21 11.5Z"/></svg>
+                    <span class="nav-text">Support</span>
+                </a>
+            </nav>
+
+            <div class="sidebar-foot">
+                <a href="login.html" onclick="logoutCustomer()" title="Logout">
+                    <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4.5h3.5A1.5 1.5 0 0 1 20 6v12a1.5 1.5 0 0 1-1.5 1.5H15"/><path d="M10 8.5L6 12l4 3.5"/><path d="M6 12h9"/></svg>
+                    <span class="nav-text">Logout</span>
+                </a>
+            </div>
+        </aside>
+
+        <div class="main-wrap">
+            <header class="topbar">
+                <label class="nav-toggle-btn" for="navToggle" title="Toggle navigation">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+                </label>
+
+                <span class="topbar-meta" id="topbarDate"></span>
+
+                <div class="topbar-right">
+                    <button type="button" class="theme-toggle" id="themeToggle"
+                            aria-label="Switch to dark mode" aria-pressed="false" title="Switch to dark mode">
+                        <svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 7 7 0 1 0 20 14.5Z"/>
+                        </svg>
+                        <svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" aria-hidden="true">
+                            <circle cx="12" cy="12" r="4"/>
+                            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
+                        </svg>
+                    </button>
+
+                    <div class="user-chip">
+                        <span class="avatar" id="userAvatar">AF</span>
+                        <span class="user-chip-text">
+                            <span class="user-name">My Account</span>
+                            <span class="user-role" id="userRole">Signed in</span>
+                        </span>
+                    </div>
+                </div>
+            </header>
+
+            <main class="main-content">
+                <section class="page-header">
+                    <span class="eyebrow">Member Portal</span>
+                    <h1>Welcome, <span id="welcomeName"></span>!</h1>
+                    <p>Check your membership, coach, training, progress and support conversations in one place.</p>
+                </section>
+
+                <!-- The portal is split into groups that each become a sidebar page.
+                     Every group owns its own 12-column grid, so the .span-* widths
+                     below keep working unchanged. -->
+
+                <!-- 01 — Profile (includes the membership overview) -->
+                <section class="portal-group portal-page" id="portalProfile" data-portal-page="profile" aria-labelledby="groupProfileTitle">
+                    <header class="portal-group-head">
+                        <span class="portal-group-step">01</span>
+                        <div class="portal-group-heading">
+                            <h2 id="groupProfileTitle">My Profile &amp; Membership</h2>
+                            <p>Your membership status, plan and contact details</p>
+                        </div>
+                    </header>
+
+                    <div class="portal-group-grid">
+                        <section class="content-section membership-hero span-12">
+                            <div>
+                                <h3>Membership Status</h3>
+                                <p class="card-sub">Your plan, renewal date and current standing at the branch.</p>
+                            </div>
+                            <span id="pStatus" class="badge active">Active</span>
+                        </section>
+
+                        <!-- Renewal panel: rendered by the js/ modules only while the membership is
+                             expiring or expired, so an active term shows nothing here. -->
+                        <section class="renewal-panel span-12" id="portalRenewalPanel" style="display: none;">
+                            <div class="renewal-copy">
+                                <h3 id="portalRenewalTitle">Membership expiring soon</h3>
+                                <p class="renewal-note" id="portalRenewalNote"></p>
+                                <p class="renewal-msg" id="portalRenewalMsg"></p>
+                            </div>
+                            <div class="renewal-actions">
+                                <button type="button" class="btn-renew btn-renew-solid" id="portalRenewalBtn" onclick="requestPortalRenewal()">Renew Membership</button>
+                            </div>
+                        </section>
+
+                        <section class="content-section span-12">
+                            <div class="profile-photo">
+                                <span class="avatar avatar-lg" id="portalAvatar" aria-hidden="true">AF</span>
+                                <div class="profile-photo-copy">
+                                    <h3>Profile Picture</h3>
+                                    <p class="card-sub">Upload a photo so the front desk can recognize you. JPG, PNG or WebP, up to 5 MB.</p>
+                                    <div class="profile-photo-actions">
+                                        <input type="file" id="avatarInput" accept="image/jpeg,image/png,image/webp" hidden>
+                                        <button type="button" class="btn-primary" id="avatarUploadBtn">Upload Photo</button>
+                                        <button type="button" class="btn-secondary" id="avatarRemoveBtn" hidden>Remove Photo</button>
+                                    </div>
+                                    <p id="avatarMsg" class="success-msg" role="status" aria-live="polite"></p>
+                                </div>
+                            </div>
+                        </section>
+
+                        <section class="content-section span-7">
+                            <div class="card-head">
+                                <div>
+                                    <h3>Personal Information</h3>
+                                    <p class="card-sub">Details the front desk uses to reach you</p>
+                                </div>
+                            </div>
+                            <div class="profile-grid" style="margin-top: 16px;">
+                                <div class="profile-item"><label>Full Name</label><span id="pName"></span></div>
+                                <div class="profile-item"><label>Email</label><span id="pEmail"></span></div>
+                                <div class="profile-item"><label>Phone</label><span id="pPhone"></span></div>
+                                <div class="profile-item"><label>Address</label><span id="pAddress"></span></div>
+                                <div class="profile-item"><label>Key Fob Number</label><span id="pFob"></span></div>
+                            </div>
+                        </section>
+
+                        <section class="content-section span-5">
+                            <div class="card-head">
+                                <div>
+                                    <h3>My Membership Details</h3>
+                                    <p class="card-sub">Plan length and expiration</p>
+                                </div>
+                            </div>
+                            <div class="profile-grid" style="margin-top: 16px;">
+                                <div class="profile-item"><label>Membership Tier</label><span id="pTier"></span></div>
+                                <div class="profile-item"><label>Date Joined</label><span id="pJoined"></span></div>
+                                <div class="profile-item"><label>Membership Expiration</label><span id="pExp"></span></div>
+                                <div class="profile-item"><label>Frozen Until</label><span id="pFrozenUntil">—</span></div>
+                                <div class="profile-item"><label>Original Expiration</label><span id="pOrigExp">—</span></div>
+                            </div>
+                        </section>
+
+                        <!-- Static membership guide. This is general branch information,
+                             kept separate from the personal membership details above. -->
+                        <section class="content-section span-12 membership-guide" aria-labelledby="membershipGuideTitle">
+                            <div class="card-head">
+                                <div>
+                                    <h3 id="membershipGuideTitle">Anytime Fitness – Membership Information</h3>
+                                    <p class="card-sub">A quick guide to your membership, facilities and services</p>
+                                </div>
+                                <span class="card-chip">Member Guide</span>
+                            </div>
+
+                            <p class="membership-guide-intro">Welcome to Anytime Fitness! Your membership gives you access to a convenient fitness environment designed to support your health and wellness goals. Whether you want to improve your strength, build endurance, maintain your fitness, or develop a consistent workout routine, Anytime Fitness provides the facilities, equipment, and support to help you along the way.</p>
+
+                            <div class="membership-accordions">
+                                <details class="membership-accordion" open>
+                                    <summary>
+                                        <span class="membership-accordion-icon tone-brand" aria-hidden="true">
+                                            <svg viewBox="0 0 24 24"><path d="M12 3.5l2.4 4.9 5.4.8-3.9 3.8.9 5.4-4.8-2.5-4.8 2.5.9-5.4-3.9-3.8 5.4-.8Z"/></svg>
+                                        </span>
+                                        <span class="membership-accordion-title">
+                                            <span class="membership-accordion-index">1</span>
+                                            Membership Benefits
+                                        </span>
+                                        <svg class="membership-accordion-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+                                    </summary>
+                                    <div class="membership-accordion-body">
+                                        <ul class="membership-list">
+                                            <li><strong>24/7 Gym Access:</strong> Enjoy round-the-clock access to your home gym, allowing you to work out at a time that fits your schedule.</li>
+                                            <li><strong>Personalized Fitness Support:</strong> Receive guidance from professional coaches who can help you develop workout plans based on your fitness goals.</li>
+                                            <li><strong>Workout Resources:</strong> Explore different workout routines, exercise guides, and fitness resources.</li>
+                                            <li><strong>Progress Tracking:</strong> Monitor your fitness progress and stay informed about your workouts and personal goals.</li>
+                                        </ul>
+                                    </div>
+                                </details>
+
+                                <details class="membership-accordion">
+                                    <summary>
+                                        <span class="membership-accordion-icon tone-blue" aria-hidden="true">
+                                            <svg viewBox="0 0 24 24"><path d="M4 9v6M20 9v6M7 6.5v11M17 6.5v11M7 12h10"/></svg>
+                                        </span>
+                                        <span class="membership-accordion-title">
+                                            <span class="membership-accordion-index">2</span>
+                                            Gym Facilities and Equipment
+                                        </span>
+                                        <svg class="membership-accordion-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+                                    </summary>
+                                    <div class="membership-accordion-body">
+                                        <p>Members can enjoy access to a variety of gym equipment and facilities, including:</p>
+                                        <ul class="membership-list">
+                                            <li><strong>Strength Equipment:</strong> Squat racks, barbells, dumbbells, adjustable benches, and strength machines.</li>
+                                            <li><strong>Cardio Equipment:</strong> Treadmills, stationary bikes, ellipticals, rowing machines, and stair climbers.</li>
+                                            <li><strong>Functional Training Equipment:</strong> Kettlebells, resistance bands, medicine balls, battle ropes, and other training equipment.</li>
+                                            <li><strong>Member Facilities:</strong> Private restrooms, showers, storage cubbies, Wi-Fi, and water fountains.</li>
+                                        </ul>
+                                    </div>
+                                </details>
+
+                                <details class="membership-accordion">
+                                    <summary>
+                                        <span class="membership-accordion-icon tone-green" aria-hidden="true">
+                                            <svg viewBox="0 0 24 24"><rect x="3.5" y="5.5" width="17" height="13" rx="2.5"/><path d="M3.5 10h17M7.5 15h3"/></svg>
+                                        </span>
+                                        <span class="membership-accordion-title">
+                                            <span class="membership-accordion-index">3</span>
+                                            Membership Plans and Access
+                                        </span>
+                                        <svg class="membership-accordion-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+                                    </summary>
+                                    <div class="membership-accordion-body">
+                                        <div class="membership-plans">
+                                            <div class="membership-plan">
+                                                <h4>6-Month Membership</h4>
+                                                <span class="membership-plan-price">₱2,500<span>/mo</span></span>
+                                                <span class="membership-plan-meta">6-month commitment</span>
+                                            </div>
+                                            <div class="membership-plan">
+                                                <h4>12-Month Membership</h4>
+                                                <span class="membership-plan-price">₱2,200<span>/mo</span></span>
+                                                <span class="membership-plan-meta">12-month commitment</span>
+                                            </div>
+                                            <div class="membership-plan">
+                                                <h4>18-Month Membership</h4>
+                                                <span class="membership-plan-price">₱1,950<span>/mo</span></span>
+                                                <span class="membership-plan-meta">18-month commitment</span>
+                                            </div>
+                                        </div>
+                                        <p class="membership-note">Members can access participating Anytime Fitness locations worldwide using their assigned key fob.</p>
+                                        <p>Your home gym serves as your primary membership location, where you can manage your membership and request assistance.</p>
+                                    </div>
+                                </details>
+
+                                <details class="membership-accordion">
+                                    <summary>
+                                        <span class="membership-accordion-icon tone-amber" aria-hidden="true">
+                                            <svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19v-1.5a4 4 0 0 1 4-4h3a4 4 0 0 1 4 4V19"/><path d="M16.5 5.2a3.2 3.2 0 0 1 0 5.9"/><path d="M17 14.2a4 4 0 0 1 3.5 3.3V19"/></svg>
+                                        </span>
+                                        <span class="membership-accordion-title">
+                                            <span class="membership-accordion-index">4</span>
+                                            Coaching and Personal Training Services
+                                        </span>
+                                        <svg class="membership-accordion-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+                                    </summary>
+                                    <div class="membership-accordion-body">
+                                        <p>Anytime Fitness offers various coaching services to help members work toward their fitness goals, including:</p>
+                                        <ul class="membership-list">
+                                            <li><strong>Fitness Consultations:</strong> Discuss your fitness goals and receive guidance on getting started.</li>
+                                            <li><strong>Personalized Workout Plans:</strong> Follow exercise routines designed around your individual goals.</li>
+                                            <li><strong>Personal Training:</strong> Receive one-on-one guidance from a professional fitness coach.</li>
+                                            <li><strong>Nutrition and Recovery Guidance:</strong> Learn about nutrition, recovery, and mobility as part of your overall fitness journey.</li>
+                                            <li><strong>Equipment Orientation:</strong> Become familiar with gym equipment and how to use it appropriately.</li>
+                                        </ul>
+                                    </div>
+                                </details>
+
+                                <details class="membership-accordion">
+                                    <summary>
+                                        <span class="membership-accordion-icon tone-rose" aria-hidden="true">
+                                            <svg viewBox="0 0 24 24"><path d="M12 3.5 21 19.5H3Z"/><path d="M12 9v4.5M12 16.5h.01"/></svg>
+                                        </span>
+                                        <span class="membership-accordion-title">
+                                            <span class="membership-accordion-index">5</span>
+                                            Important Membership Reminders
+                                        </span>
+                                        <svg class="membership-accordion-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+                                    </summary>
+                                    <div class="membership-accordion-body">
+                                        <ul class="membership-list">
+                                            <li>Keep your membership information and account details updated.</li>
+                                            <li>Use your assigned key fob when entering the gym.</li>
+                                            <li>Follow gym rules, equipment guidelines, and safety procedures.</li>
+                                            <li>Return equipment to its designated area after use.</li>
+                                            <li>Respect other members and maintain cleanliness throughout the facility.</li>
+                                            <li>Contact your home gym through support tickets for questions regarding membership renewals, payments, contract terms, and account concerns.</li>
+                                            <li>Check with gym staff for specific membership policies, available services, and applicable fees.</li>
+                                        </ul>
+                                    </div>
+                                </details>
+                            </div>
+
+                            <div class="membership-closing">
+                                <h4>Make Every Workout Count!</h4>
+                                <p>Anytime Fitness is committed to providing a supportive environment where members can work toward their personal fitness goals. Stay consistent, make use of the available facilities and resources, and enjoy your fitness journey!</p>
+                            </div>
+                        </section>
+                    </div>
+                </section>
+
+                <!-- 02 — Coach -->
+                <section class="portal-group portal-page" id="portalCoach" data-portal-page="coach" aria-labelledby="groupCoachTitle" hidden>
+                    <header class="portal-group-head">
+                        <span class="portal-group-step">02</span>
+                        <div class="portal-group-heading">
+                            <h2 id="groupCoachTitle">My Coach</h2>
+                            <p>Your assigned coach, your rating, and feedback from other members</p>
+                        </div>
+                    </header>
+
+                    <div class="portal-group-grid">
+                        <section class="content-section span-7">
+                            <div class="card-head">
+                                <div>
+                                    <h3>Coach Details</h3>
+                                    <p class="card-sub">Your assigned coach and contact details</p>
+                                </div>
+                            </div>
+                            <div id="customerCoachEmpty" class="card-sub" style="margin-top:16px; display:none;">You haven't been assigned a coach yet. The front desk will assign one soon.</div>
+                            <div id="customerCoachCard" class="profile-grid" style="margin-top:16px; display:none;">
+                                <div class="profile-item"><label>Coach Name</label><span id="cCoachName"></span></div>
+                                <div class="profile-item"><label>Specializations</label><span id="cCoachSpec"></span></div>
+                                <div class="profile-item"><label>Contact Number</label><span id="cCoachPhone"></span></div>
+                                <div class="profile-item"><label>Email</label><span id="cCoachEmail"></span></div>
+                                <div class="profile-item"><label>Shift Schedule</label><span id="cCoachShift"></span></div>
+                                <div class="profile-item"><label>Working Days</label><span id="cCoachDays"></span></div>
+                                <div class="profile-item"><label>Employment Status</label><span id="cCoachStatus"></span></div>
+                                <div class="profile-item"><label>Client Rating</label><span id="cCoachRating"></span></div>
+                            </div>
+                        </section>
+
+                        <section class="content-section span-5">
+                            <div class="card-head">
+                                <div>
+                                    <h3>Ratings &amp; Reviews</h3>
+                                    <p class="card-sub">Rate your coach and read what members said</p>
+                                </div>
+                            </div>
+
+                            <!-- Rating is member-owned: 1 rating per member. Shows the submitted review with an option to edit, or the submission/edit form. -->
+                            <div id="portalRatingDone" class="rating-row" style="display:none;"></div>
+                            <div id="portalRatingBox" style="display:none; margin-top:16px;">
+                                <div class="form-group">
+                                    <label for="portalCoachRating" id="portalCoachRatingLabel">Rate your coach</label>
+                                    <select id="portalCoachRating" class="search-input">
+                                        <option value="5">5 - Excellent</option>
+                                        <option value="4">4 - Good</option>
+                                        <option value="3" selected>3 - Average</option>
+                                        <option value="2">2 - Poor</option>
+                                        <option value="1">1 - Very Poor</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="portalCoachFeedbackInput" id="portalCoachFeedbackLabel">Your feedback</label>
+                                    <textarea id="portalCoachFeedbackInput" class="inquiry-input" rows="3" placeholder="How has your coach been doing?"></textarea>
+                                </div>
+                                <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+                                    <button type="button" class="btn-primary" id="portalSubmitRatingBtn" onclick="rateCoach(window.portalCoachId)">Submit Rating</button>
+                                    <button type="button" class="btn-secondary" id="portalCancelRatingBtn" onclick="cancelEditCoachRating()" style="display:none;">Cancel</button>
+                                </div>
+                            </div>
+                            <p id="portalRatingMsg" class="success-msg" style="margin-top:10px;"></p>
+
+                            <div class="form-group" id="portalFeedbackBox" style="display:none; margin-top:16px;">
+                                <label>What members said</label>
+                                <div id="portalCoachFeedbackList"></div>
+                            </div>
+                        </section>
+                    </div>
+                </section>
+
+                <!-- 03 — Training -->
+                <section class="portal-group portal-page" id="portalTraining" data-portal-page="training" aria-labelledby="groupTrainingTitle" hidden>
+                    <header class="portal-group-head">
+                        <span class="portal-group-step">03</span>
+                        <div class="portal-group-heading">
+                            <h2 id="groupTrainingTitle">My Training</h2>
+                            <p>Every session booked with your coach</p>
+                        </div>
+                    </header>
+
+                    <div class="portal-group-grid">
+                        <section class="content-section span-12">
+                            <div class="card-head">
+                                <div>
+                                    <h3>My Training Sessions</h3>
+                                    <p class="card-sub">Upcoming and past sessions with your coach</p>
+                                </div>
+                                <div class="head-actions">
+                                    <label class="filter-checkbox">
+                                        <input type="checkbox" id="portalShowArchivedSessions">
+                                        Show archived sessions
+                                    </label>
+                                </div>
+                            </div>
+                            <div id="customerSessionsEmpty" class="card-sub" style="margin-top:16px;">No training sessions scheduled yet.</div>
+                            <div class="table-wrap" style="margin-top:16px;">
+                                <table class="data-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Date</th>
+                                            <th>Time</th>
+                                            <th>Coach</th>
+                                            <th>Session Type</th>
+                                            <th>Status</th>
+                                            <th>Notes</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="customerSessionsBody"></tbody>
+                                </table>
+                            </div>
+                        </section>
+                    </div>
+                </section>
+
+                <!-- 04 — Goals & Progress -->
+                <section class="portal-group portal-page" id="progressSection" data-portal-page="progress" aria-labelledby="groupProgressTitle" hidden>
+                    <header class="portal-group-head">
+                        <span class="portal-group-step">04</span>
+                        <div class="portal-group-heading">
+                            <h2 id="groupProgressTitle">Member Goals &amp; Progress Tracking</h2>
+                            <p>Set your goal, log your weight and measurements, follow your plan and compare photos</p>
+                        </div>
+                    </header>
+
+                    <div class="portal-group-grid">
+                        <section class="content-section span-12">
+                            <div class="progress-panel-toolbar">
+                                <label for="progressPanelSelect">Show</label>
+                                <select id="progressPanelSelect" class="search-input progress-panel-select">
+                                    <option value="goal">My Fitness Goal</option>
+                                    <option value="weight">Weight Tracking</option>
+                                    <option value="measurements">Body Measurements</option>
+                                    <option value="workout">My Workout Plan</option>
+                                    <option value="photos">Progress Photos</option>
+                                </select>
+                            </div>
+
+                            <div class="progress-panel" data-progress-panel="goal">
+                                <div class="card-head">
+                                    <div>
+                                        <h3>My Fitness Goal</h3>
+                                        <p class="card-sub">Choose the goal you want to work toward</p>
+                                    </div>
+                                </div>
+                                <form id="progressGoalForm" class="progress-form" style="margin-top: 16px;" novalidate>
+                                    <div class="form-group">
+                                        <label for="progressGoalType">Goal</label>
+                                        <select id="progressGoalType" class="search-input">
+                                            <option value="">Select a goal</option>
+                                            <option value="Weight Loss">Weight Loss</option>
+                                            <option value="Weight Gain">Weight Gain</option>
+                                            <option value="Muscle Building">Muscle Building</option>
+                                            <option value="General Fitness">General Fitness</option>
+                                            <option value="Other">Other</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group" id="progressGoalCustomGroup" hidden>
+                                        <label for="progressGoalCustom">Custom goal</label>
+                                        <input type="text" id="progressGoalCustom" class="search-input" maxlength="60" placeholder="e.g. Improve flexibility">
+                                    </div>
+                                    <div class="progress-form-row">
+                                        <div class="form-group">
+                                            <label for="progressGoalTargetWeight">Target weight (kg)</label>
+                                            <input type="number" id="progressGoalTargetWeight" class="search-input" min="1" max="500" step="0.1" placeholder="e.g. 65.5">
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="progressGoalTargetDate">Target date</label>
+                                            <input type="date" id="progressGoalTargetDate" class="search-input">
+                                        </div>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="progressGoalNotes">Notes</label>
+                                        <textarea id="progressGoalNotes" class="inquiry-input" rows="2" maxlength="300" placeholder="What does success look like for you?"></textarea>
+                                    </div>
+                                    <button type="submit" class="btn-primary">Save Goal</button>
+                                    <p id="progressGoalMsg" class="success-msg" role="status" aria-live="polite"></p>
+                                </form>
+                                <div id="progressGoalSummary" class="progress-goal-summary" hidden></div>
+                                <button type="button" id="progressGoalClear" class="btn-secondary" style="margin-top: 10px;" hidden>Clear Goal</button>
+                            </div>
+
+                            <div class="progress-panel" data-progress-panel="weight" hidden>
+                                <div class="card-head">
+                                    <div>
+                                        <h3>Weight Tracking</h3>
+                                        <p class="card-sub">Record your current weight and follow the trend</p>
+                                    </div>
+                                    <span id="progressCurrentWeight" class="card-chip" hidden></span>
+                                </div>
+                                <form id="progressWeightForm" class="progress-form progress-form-row" style="margin-top: 16px;" novalidate>
+                                    <div class="form-group">
+                                        <label for="progressWeightValue">Weight (kg)</label>
+                                        <input type="number" id="progressWeightValue" class="search-input" min="1" max="500" step="0.1" placeholder="e.g. 68.5" required>
+                                    </div>
+                                    <div class="progress-form-action">
+                                        <button type="submit" class="btn-primary">Log Weight</button>
+                                    </div>
+                                </form>
+                                <p id="progressWeightMsg" class="success-msg" role="status" aria-live="polite"></p>
+                                <div class="progress-chart-toolbar">
+                                    <label for="progressWeightChartRange">Graph view</label>
+                                    <select id="progressWeightChartRange" class="search-input progress-chart-select">
+                                        <option value="daily">Daily</option>
+                                        <option value="monthly">Monthly</option>
+                                        <option value="yearly">Yearly</option>
+                                    </select>
+                                </div>
+                                <div id="progressWeightChart" class="progress-chart"></div>
+                                <div class="progress-view-bar">
+                                    <span class="progress-view-label">Browse by</span>
+                                    <div class="progress-view-toggle" role="group" aria-label="Weight history view">
+                                        <button type="button" class="progress-view-btn is-active" data-progress-view="weight" data-progress-view-mode="list" aria-pressed="true">List</button>
+                                        <button type="button" class="progress-view-btn" data-progress-view="weight" data-progress-view-mode="calendar" aria-pressed="false">Calendar</button>
+                                    </div>
+                                </div>
+                                <div id="progressWeightCalendar" class="progress-calendar-view" hidden></div>
+                                <div id="progressWeightHistory" class="progress-history"></div>
+                            </div>
+
+                            <div class="progress-panel" data-progress-panel="measurements" hidden>
+                                <div class="card-head">
+                                    <div>
+                                        <h3>Body Measurements</h3>
+                                        <p class="card-sub">All measurements are optional—fill in only the ones you want to track. Chest, waist, hips, shoulders, neck, arms, thighs and calves are recorded in centimetres.</p>
+                                    </div>
+                                </div>
+                                <form id="progressMeasurementForm" class="progress-form" style="margin-top: 16px;" novalidate>
+                                    <div class="measurement-section">
+                                        <h4>Torso &amp; Neck</h4>
+                                        <div class="progress-form-row progress-form-row-3">
+                                            <div class="form-group">
+                                                <label for="progressMeasureChest">Chest (cm)</label>
+                                                <input type="number" id="progressMeasureChest" class="search-input" min="10" max="300" step="0.1" placeholder="—">
+                                            </div>
+                                            <div class="form-group">
+                                                <label for="progressMeasureWaist">Waist (cm)</label>
+                                                <input type="number" id="progressMeasureWaist" class="search-input" min="10" max="300" step="0.1" placeholder="—">
+                                            </div>
+                                            <div class="form-group">
+                                                <label for="progressMeasureHips">Hips (cm)</label>
+                                                <input type="number" id="progressMeasureHips" class="search-input" min="10" max="300" step="0.1" placeholder="—">
+                                            </div>
+                                            <div class="form-group">
+                                                <label for="progressMeasureShoulders">Shoulders (cm)</label>
+                                                <input type="number" id="progressMeasureShoulders" class="search-input" min="10" max="300" step="0.1" placeholder="—">
+                                            </div>
+                                            <div class="form-group">
+                                                <label for="progressMeasureNeck">Neck (cm)</label>
+                                                <input type="number" id="progressMeasureNeck" class="search-input" min="5" max="150" step="0.1" placeholder="—">
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="measurement-section">
+                                        <h4>Arms</h4>
+                                        <div class="progress-form-row">
+                                            <div class="form-group">
+                                                <label for="progressMeasureArmLeft">Left arm (cm)</label>
+                                                <input type="number" id="progressMeasureArmLeft" class="search-input" min="5" max="150" step="0.1" placeholder="—">
+                                            </div>
+                                            <div class="form-group">
+                                                <label for="progressMeasureArmRight">Right arm (cm)</label>
+                                                <input type="number" id="progressMeasureArmRight" class="search-input" min="5" max="150" step="0.1" placeholder="—">
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="measurement-section">
+                                        <h4>Thighs</h4>
+                                        <div class="progress-form-row">
+                                            <div class="form-group">
+                                                <label for="progressMeasureThighLeft">Left thigh (cm)</label>
+                                                <input type="number" id="progressMeasureThighLeft" class="search-input" min="5" max="180" step="0.1" placeholder="—">
+                                            </div>
+                                            <div class="form-group">
+                                                <label for="progressMeasureThighRight">Right thigh (cm)</label>
+                                                <input type="number" id="progressMeasureThighRight" class="search-input" min="5" max="180" step="0.1" placeholder="—">
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="measurement-section">
+                                        <h4>Calves</h4>
+                                        <div class="progress-form-row">
+                                            <div class="form-group">
+                                                <label for="progressMeasureCalfLeft">Left calf (cm)</label>
+                                                <input type="number" id="progressMeasureCalfLeft" class="search-input" min="5" max="120" step="0.1" placeholder="—">
+                                            </div>
+                                            <div class="form-group">
+                                                <label for="progressMeasureCalfRight">Right calf (cm)</label>
+                                                <input type="number" id="progressMeasureCalfRight" class="search-input" min="5" max="120" step="0.1" placeholder="—">
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <button type="submit" class="btn-primary">Save Measurements</button>
+                                    <p id="progressMeasureMsg" class="success-msg" role="status" aria-live="polite"></p>
+                                </form>
+                                <div class="progress-view-bar">
+                                    <span class="progress-view-label">Browse by</span>
+                                    <div class="progress-view-toggle" role="group" aria-label="Measurement history view">
+                                        <button type="button" class="progress-view-btn is-active" data-progress-view="measurements" data-progress-view-mode="list" aria-pressed="true">List</button>
+                                        <button type="button" class="progress-view-btn" data-progress-view="measurements" data-progress-view-mode="calendar" aria-pressed="false">Calendar</button>
+                                    </div>
+                                </div>
+                                <div id="progressMeasureCalendar" class="progress-calendar-view" hidden></div>
+                                <div id="progressMeasureHistory" class="progress-history"></div>
+                            </div>
+
+                            <div class="progress-panel" data-progress-panel="workout" hidden>
+                                <div class="card-head">
+                                    <div>
+                                        <h3>My Workout Plan</h3>
+                                        <p class="card-sub">Your scheduled exercises, sets and reps</p>
+                                    </div>
+                                </div>
+                                <form id="progressWorkoutForm" class="progress-form" style="margin-top: 16px;" novalidate>
+                                    <div class="progress-form-row">
+                                        <div class="form-group">
+                                            <label for="progressWorkoutDay">Day</label>
+                                            <select id="progressWorkoutDay" class="search-input">
+                                                <option value="Monday">Monday</option>
+                                                <option value="Tuesday">Tuesday</option>
+                                                <option value="Wednesday">Wednesday</option>
+                                                <option value="Thursday">Thursday</option>
+                                                <option value="Friday">Friday</option>
+                                                <option value="Saturday">Saturday</option>
+                                                <option value="Sunday">Sunday</option>
+                                            </select>
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="progressWorkoutExercise">Exercise</label>
+                                            <input type="text" id="progressWorkoutExercise" class="search-input" maxlength="50" placeholder="e.g. Bench press" required>
+                                        </div>
+                                    </div>
+                                    <div class="progress-form-row progress-form-row-3">
+                                        <div class="form-group">
+                                            <label for="progressWorkoutSets">Sets</label>
+                                            <input type="number" id="progressWorkoutSets" class="search-input" min="1" max="20" step="1" placeholder="3" required>
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="progressWorkoutRepsMin">Minimum reps</label>
+                                            <input type="number" id="progressWorkoutRepsMin" class="search-input" min="1" max="100" step="1" placeholder="8" required>
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="progressWorkoutRepsMax">Maximum reps</label>
+                                            <input type="number" id="progressWorkoutRepsMax" class="search-input" min="1" max="100" step="1" placeholder="12" required>
+                                        </div>
+                                    </div>
+                                    <button type="submit" class="btn-primary">Add Exercise</button>
+                                    <p id="progressWorkoutMsg" class="success-msg" role="status" aria-live="polite"></p>
+                                </form>
+                                <div id="progressWorkoutPlan" class="progress-plan"></div>
+                            </div>
+
+                            <div class="progress-panel" data-progress-panel="photos" hidden>
+                                <div class="card-head">
+                                    <div>
+                                        <h3>Progress Photos</h3>
+                                        <p class="card-sub">Upload photos over time to compare your physical progress. JPG, PNG or WebP, up to 5 MB.</p>
+                                    </div>
+                                </div>
+                                <div class="progress-photo-form">
+                                    <div class="profile-photo-actions">
+                                        <input type="file" id="progressPhotoInput" accept="image/jpeg,image/png,image/webp" hidden>
+                                        <button type="button" class="btn-primary" id="progressPhotoUploadBtn">Upload Progress Photo</button>
+                                    </div>
+                                </div>
+                                <p id="progressPhotoMsg" class="success-msg" role="status" aria-live="polite"></p>
+                                <div class="progress-view-bar">
+                                    <span class="progress-view-label">Browse by</span>
+                                    <div class="progress-view-toggle" role="group" aria-label="Progress photo view">
+                                        <button type="button" class="progress-view-btn is-active" data-progress-view="photos" data-progress-view-mode="list" aria-pressed="true">Gallery</button>
+                                        <button type="button" class="progress-view-btn" data-progress-view="photos" data-progress-view-mode="calendar" aria-pressed="false">Calendar</button>
+                                    </div>
+                                </div>
+                                <div id="progressPhotoCalendar" class="progress-calendar-view" hidden></div>
+                                <div id="progressPhotoGallery" class="progress-gallery"></div>
+                            </div>
+                        </section>
+                    </div>
+                </section>
+
+                <!-- 05 — Support -->
+                <section class="portal-group portal-page" id="portalSupport" data-portal-page="support" aria-labelledby="groupSupportTitle" hidden>
+                    <header class="portal-group-head">
+                        <span class="portal-group-step">05</span>
+                        <div class="portal-group-heading">
+                            <h2 id="groupSupportTitle">Support</h2>
+                            <p>Send the front desk a message and follow the conversation</p>
+                        </div>
+                    </header>
+
+                    <div class="portal-group-grid">
+                        <section class="content-section span-5">
+                            <div class="card-head">
+                                <div>
+                                    <h3>Send an Inquiry</h3>
+                                    <p class="card-sub">Questions, feedback or a change request</p>
+                                </div>
+                            </div>
+                            <!-- Contact details and priority are not the member's to set:
+                                 contact comes from their membership record (front desk keeps
+                                 it) and priority is triaged by staff. -->
+                            <div class="form-group" style="margin-top: 16px;">
+                                <label>Contact Details On File</label>
+                                <p id="inqContact" class="dialog-preview">—</p>
+                                <p class="card-meta">Taken from your membership record so everyone at the desk reaches you on the same details. Ask the front desk to update them.</p>
+                            </div>
+                            <div class="form-group">
+                                <label for="inqMessage">Your Inquiry</label>
+                                <textarea id="inqMessage" class="inquiry-input" rows="4" placeholder="Type your question, feedback, or request here..."></textarea>
+                            </div>
+                            <button type="button" class="btn-primary" onclick="submitInquiry()">Submit Inquiry</button>
+                            <p class="card-meta" style="margin-top:8px;">Priority is set by our support team when they pick the inquiry up.</p>
+                            <p id="inqStatus" class="success-msg"></p>
+                        </section>
+
+                        <section class="content-section span-7">
+                            <div class="card-head">
+                                <div>
+                                    <h3>My Support Tickets</h3>
+                                    <p class="card-sub">Click View / Hide Details to see the full conversation, including admin comments and replies.</p>
+                                </div>
+                            </div>
+                            <div class="ticket-filter-bar" style="margin-top:16px;">
+                                <input type="text" id="portalTicketSearch" class="search-input" placeholder="Search my tickets...">
+                                <select id="portalStatusFilter" class="search-input">
+                                    <option value="all">All Statuses</option>
+                                    <option value="Open">Open</option>
+                                    <option value="In Progress">In Progress</option>
+                                    <option value="Resolved">Resolved</option>
+                                </select>
+                                <label class="filter-checkbox">
+                                    <input type="checkbox" id="portalHideResolved"> Hide Resolved Tickets
+                                </label>
+                            </div>
+                            <div id="myInquiriesList" class="ticket-list"></div>
+                        </section>
+                    </div>
+                </section>
+            </main>
+        </div>
+    </div>
+
+    <div class="progress-lightbox" id="progressLightbox" hidden>
+        <button type="button" class="progress-lightbox-close" id="progressLightboxClose" aria-label="Close photo">&times;</button>
+        <img id="progressLightboxImg" alt="Member progress photo">
+    </div>
+
+    <script src="js/utils.js" defer></script>
+    <script src="js/data.js" defer></script>
+    <script src="js/ui.js" defer></script>
+    <script src="js/auth.js" defer></script>
+    <script src="js/members.js" defer></script>
+    <script src="js/leads.js" defer></script>
+    <script src="js/tickets.js" defer></script>
+    <script src="js/coaches.js" defer></script>
+    <script src="js/progress.js" defer></script>
+    <script src="js/dashboard.js" defer></script>
+    <script src="js/portal.js" defer></script>
+    <script src="js/main.js" defer></script>
+</body>
+</html>

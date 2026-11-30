@@ -1,0 +1,50 @@
+<?php
+declare(strict_types=1);
+require_once dirname(__DIR__) . '/db.php';
+
+header('Content-Type: application/json; charset=utf-8');
+header('Cache-Control: no-store');
+header('X-Content-Type-Options: nosniff');
+
+const COLLECTION_TABLES = [
+    'crmCustomers' => 'crm_member_accounts',
+    'crmDirectory' => 'crm_members',
+    'crmMemberProgress' => 'crm_member_progress',
+    'crmPipelineLeads' => 'crm_leads',
+    'crmStaffTickets' => 'crm_staff_tickets',
+    'crmInquiries' => 'crm_inquiries',
+    'crmCoaches' => 'crm_coaches',
+    'crmCoachAssignments' => 'crm_coach_assignments',
+    'crmCoachSessions' => 'crm_coach_sessions',
+    'crmStaffDirectory' => 'crm_staff',
+    'crmCampaigns' => 'crm_campaigns',
+    'crmActivities' => 'crm_activities'
+];
+
+function respond(array $body, int $status = 200): never {
+    http_response_code($status);
+    echo json_encode($body, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+    exit;
+}
+function request_data(): array {
+    $raw = file_get_contents('php://input');
+    $data = json_decode($raw ?: '', true);
+    return is_array($data) ? $data : [];
+}
+function valid_email_fields(mixed $value, string $path = ''): ?string {
+    if (!is_array($value)) return null;
+    foreach ($value as $key => $item) {
+        if (is_array($item)) {
+            $error = valid_email_fields($item, $path . '.' . $key);
+            if ($error) return $error;
+        } elseif (strtolower((string)$key) === 'email' && $item !== '' && $item !== null &&
+                  !in_array(trim((string)$item), ['—', '-', 'N/A'], true) &&
+                  !filter_var((string)$item, FILTER_VALIDATE_EMAIL)) {
+            return 'Please provide a valid email address.';
+        }
+    }
+    return null;
+}
+function collection_table(string $key): ?string {
+    return COLLECTION_TABLES[$key] ?? null;
+}

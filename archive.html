@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="js/backend-sync.js" defer></script>
+    <script src="js/theme.js"></script>
+    <title>Archive - Anytime Fitness CRM</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <input type="checkbox" id="navToggle" class="nav-toggle" aria-hidden="true" tabindex="-1">
+    <label class="nav-backdrop" for="navToggle" aria-hidden="true"></label>
+
+    <div class="app-container">
+        <aside class="sidebar">
+            <div class="logo-area">
+                <span class="brand-mark" aria-hidden="true">
+                    <svg viewBox="0 0 24 24"><path d="M4 9v6M20 9v6M7 6.5v11M17 6.5v11M7 12h10"/></svg>
+                </span>
+                <div class="logo-text">
+                    <h2>Anytime Fitness</h2>
+                    <p>Branch CRM Portal</p>
+                </div>
+            </div>
+            <nav class="nav-menu">
+                <span class="nav-section-label nav-text">Workspace</span>
+                <a href="index.html" title="Dashboard">
+                    <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>
+                    <span class="nav-text">Dashboard</span>
+                </a>
+                <a href="members.html" title="Customer Directory">
+                    <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 19v-1.5a3.5 3.5 0 0 0-3.5-3.5H6.5A3.5 3.5 0 0 0 3 17.5V19"/><circle cx="9.2" cy="7.5" r="3.2"/><path d="M21 19v-1.5a3.5 3.5 0 0 0-2.6-3.38"/><path d="M16 4.3a3.2 3.2 0 0 1 0 6.2"/></svg>
+                    <span class="nav-text">Customer Directory</span>
+                </a>
+                <a href="pipeline.html" title="Sales Pipeline">
+                    <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17.5l5.5-5.5 3.5 3.5L21 6.5"/><path d="M15.5 6.5H21V12"/></svg>
+                    <span class="nav-text">Sales Pipeline</span>
+                </a>
+                <a href="coach.html" title="Coach Tracker">
+                    <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M8 3v4M16 3v4M3.5 10h17"/><path d="M12 13.5h.01"/></svg>
+                    <span class="nav-text">Coach Tracker</span>
+                </a>
+                <a href="tickets.html" title="Support &amp; Inquiries">
+                    <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.4"/><path d="M6.1 6.1l3.5 3.5M14.4 14.4l3.5 3.5M17.9 6.1l-3.5 3.5M9.6 14.4l-3.5 3.5"/></svg>
+                    <span class="nav-text">Support &amp; Inquiries</span>
+                </a>
+                <a href="archive.html" class="active" title="Archive">
+                    <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="4" rx="1.2"/><path d="M5 8.5v10a1.5 1.5 0 0 0 1.5 1.5h11a1.5 1.5 0 0 0 1.5-1.5v-10"/><path d="M10 12.5h4"/></svg>
+                    <span class="nav-text">Archive</span>
+                </a>
+            </nav>
+            <div class="sidebar-foot">
+                <a href="login.html" onclick="logoutCustomer()" title="Logout">
+                    <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4.5h3.5A1.5 1.5 0 0 1 20 6v12a1.5 1.5 0 0 1-1.5 1.5H15"/><path d="M10 8.5L6 12l4 3.5"/><path d="M6 12h9"/></svg>
+                    <span class="nav-text">Logout</span>
+                </a>
+            </div>
+        </aside>
+
+        <div class="main-wrap">
+            <header class="topbar">
+                <label class="nav-toggle-btn" for="navToggle" title="Toggle navigation">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+                </label>
+
+                <span class="topbar-meta" id="topbarDate"></span>
+
+                <div class="topbar-right">
+                    <!-- Collapsible Notification Bell for Recent Activity -->
+                    <div class="notification-wrap" id="notificationWrap">
+                        <button type="button" class="notification-btn" id="notificationBellBtn" aria-label="Recent Activity Notifications" aria-expanded="false" aria-haspopup="true" title="Recent Activity">
+                            <svg class="bell-icon" viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+                                <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+                            </svg>
+                            <span class="notification-badge" id="notificationBadge" hidden>0</span>
+                        </button>
+
+                        <div class="notification-dropdown" id="notificationDropdown" role="region" aria-label="Recent Activity Notifications" hidden>
+                            <div class="notification-dropdown-head">
+                                <div class="notification-head-left">
+                                    <div class="notification-title-row">
+                                        <h3 class="notification-heading">Recent Activity</h3>
+                                        <span class="notification-count-pill" id="notificationCountPill">0</span>
+                                    </div>
+                                    <p class="notification-sub" id="notificationSub">Latest actions across the CRM</p>
+                                </div>
+                                <div class="notification-head-actions">
+                                    <button type="button" id="activityClearAll" class="activity-clear-btn" title="Clear all notifications">Clear All</button>
+                                    <button type="button" id="activityViewAll" class="activity-view-all" aria-expanded="false" hidden>View All →</button>
+                                </div>
+                            </div>
+                            <div id="recentActivityList" class="activity-list"></div>
+                        </div>
+                    </div>
+
+                    <button type="button" class="theme-toggle" id="themeToggle"
+                            aria-label="Switch to dark mode" aria-pressed="false" title="Switch to dark mode">
+                        <svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 7 7 0 1 0 20 14.5Z"/>
+                        </svg>
+                        <svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" aria-hidden="true">
+                            <circle cx="12" cy="12" r="4"/>
+                            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
+                        </svg>
+                    </button>
+
+                    <div class="user-chip">
+                        <span class="avatar" id="userAvatar">AF</span>
+                        <span class="user-chip-text">
+                            <span class="user-name" id="userProfile">Guest</span>
+                            <span class="user-role" id="userRole">Signed out</span>
+                        </span>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Editable Admin Announcement Banner -->
+            <aside id="adminAnnouncementBanner" class="admin-announcement-bar" aria-label="Branch Announcement"></aside>
+
+            <main class="main-content" id="archivePage">
+                <section class="page-header">
+                    <span class="eyebrow">Filed Records</span>
+                    <h1>Archive</h1>
+                    <p>Past members and coaches, resolved tickets, filed leads and finished sessions. Restore anything back into service, or delete it permanently.</p>
+                </section>
+
+                <!-- Section 1: Archived Members -->
+                <header class="archive-section-header" id="archivedMembersHeader">
+                    <div class="section-title-wrap">
+                        <span class="eyebrow">Directory &amp; Customers</span>
+                        <h2>Archived Members</h2>
+                        <p class="section-sub">Past member records, membership tiers, and key fob details on file.</p>
+                    </div>
+                </header>
+                <section class="content-section archive-container" id="archivedMembersSection">
+                    <div class="card-head">
+                        <div>
+                            <h2>Archived Members</h2>
+                        </div>
+                        <input type="text" id="archiveMemberSearch" class="search-input archive-search-input" placeholder="Search archived members..." aria-label="Search archived members">
+                    </div>
+
+                    <div id="archivedMembersBulkActionBar" class="bulk-action-bar" hidden style="display: none; margin-top: 14px; margin-bottom: 16px;">
+                        <div class="bulk-bar-left">
+                            <span class="bulk-selection-count">
+                                <span class="bulk-count-badge" id="archivedMembersBulkSelectedCount">0</span>
+                                <span id="archivedMembersBulkSelectedLabel">members selected</span>
+                            </span>
+                            <button type="button" class="bulk-btn-link" id="archivedMembersBulkSelectAllMatchingBtn">Select all matching (<span id="archivedMembersBulkTotalMatchingCount">0</span>)</button>
+                            <button type="button" class="bulk-btn-link" id="archivedMembersBulkDeselectBtn">Clear selection</button>
+                        </div>
+                        <div class="bulk-bar-actions">
+                            <button type="button" class="btn-bulk btn-bulk-restore" id="bulkArchivedMembersRestoreBtn" title="Restore selected members">
+                                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+                                <span>Restore Selected</span>
+                            </button>
+                            <button type="button" class="btn-bulk btn-bulk-delete" id="bulkArchivedMembersDeleteBtn" title="Delete selected members permanently">
+                                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                                <span>Delete Permanently</span>
+                            </button>
+                            <button type="button" class="bulk-close-btn" id="archivedMembersBulkBarCloseBtn" title="Clear selection" aria-label="Clear selection">&times;</button>
+                        </div>
+                    </div>
+
+                    <div class="table-wrap" style="margin-top: 16px;">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th class="th-checkbox"><input type="checkbox" id="selectAllArchivedMembers" aria-label="Select all archived members"></th>
+                                    <th>Full Name</th>
+                                    <th>Contact Info</th>
+                                    <th>Key Fob Number</th>
+                                    <th>Tier</th>
+                                    <th>Date Joined</th>
+                                    <th>Expiration Date</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="archivedTableBody"></tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- Section 2: Archived Coaches -->
+                <header class="archive-section-header" id="archivedCoachesHeader">
+                    <div class="section-title-wrap">
+                        <span class="eyebrow">Coaching &amp; Staff</span>
+                        <h2>Archived Coaches</h2>
+                        <p class="section-sub">Past trainers, specializations, past workloads, and coaching records.</p>
+                    </div>
+                </header>
+                <section class="content-section archive-container" id="archivedCoachesSection">
+                    <div class="card-head">
+                        <div>
+                            <h2>Archived Coaches</h2>
+                        </div>
+                        <input type="text" id="archiveCoachSearch" class="search-input archive-search-input" placeholder="Search archived coaches..." aria-label="Search archived coaches">
+                    </div>
+
+                    <div id="archivedCoachesBulkActionBar" class="bulk-action-bar" hidden style="display: none; margin-top: 14px; margin-bottom: 16px;">
+                        <div class="bulk-bar-left">
+                            <span class="bulk-selection-count">
+                                <span class="bulk-count-badge" id="archivedCoachesBulkSelectedCount">0</span>
+                                <span id="archivedCoachesBulkSelectedLabel">coaches selected</span>
+                            </span>
+                            <button type="button" class="bulk-btn-link" id="archivedCoachesBulkSelectAllMatchingBtn">Select all matching (<span id="archivedCoachesBulkTotalMatchingCount">0</span>)</button>
+                            <button type="button" class="bulk-btn-link" id="archivedCoachesBulkDeselectBtn">Clear selection</button>
+                        </div>
+                        <div class="bulk-bar-actions">
+                            <button type="button" class="btn-bulk btn-bulk-restore" id="bulkArchivedCoachesRestoreBtn" title="Restore selected coaches">
+                                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+                                <span>Restore Selected</span>
+                            </button>
+                            <button type="button" class="btn-bulk btn-bulk-delete" id="bulkArchivedCoachesDeleteBtn" title="Delete selected coaches permanently">
+                                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                                <span>Delete Permanently</span>
+                            </button>
+                            <button type="button" class="bulk-close-btn" id="archivedCoachesBulkBarCloseBtn" title="Clear selection" aria-label="Clear selection">&times;</button>
+                        </div>
+                    </div>
+
+                    <div class="table-wrap" style="margin-top: 16px;">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th class="th-checkbox"><input type="checkbox" id="selectAllArchivedCoaches" aria-label="Select all archived coaches"></th>
+                                    <th>Name</th>
+                                    <th>Contact</th>
+                                    <th>Specializations</th>
+                                    <th>Status</th>
+                                    <th>Clients</th>
+                                    <th>Record</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="archivedCoachesBody"></tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- Section 3: Archived Walk-in Tickets -->
+                <header class="archive-section-header" id="archivedStaffTicketsHeader">
+                    <div class="section-title-wrap">
+                        <span class="eyebrow">Front Desk Support</span>
+                        <h2>Archived Walk-in Tickets</h2>
+                        <p class="section-sub">Resolved walk-in inquiries and service tickets logged by front desk staff.</p>
+                    </div>
+                </header>
+                <section class="content-section archive-container" id="archivedStaffTicketsSection">
+                    <div class="card-head">
+                        <div>
+                            <h2>Archived Walk-in Tickets</h2>
+                        </div>
+                        <input type="text" id="archiveStaffTicketSearch" class="search-input archive-search-input" placeholder="Search archived walk-in tickets..." aria-label="Search archived walk-in tickets">
+                    </div>
+
+                    <div id="archivedStaffTicketsBulkActionBar" class="bulk-action-bar" hidden style="display: none; margin-top: 14px; margin-bottom: 16px;">
+                        <div class="bulk-bar-left">
+                            <span class="bulk-selection-count">
+                                <span class="bulk-count-badge" id="archivedStaffTicketsBulkSelectedCount">0</span>
+                                <span id="archivedStaffTicketsBulkSelectedLabel">tickets selected</span>
+                            </span>
+                            <button type="button" class="bulk-btn-link" id="archivedStaffTicketsBulkSelectAllMatchingBtn">Select all matching (<span id="archivedStaffTicketsBulkTotalMatchingCount">0</span>)</button>
+                            <button type="button" class="bulk-btn-link" id="archivedStaffTicketsBulkDeselectBtn">Clear selection</button>
+                        </div>
+                        <div class="bulk-bar-actions">
+                            <button type="button" class="btn-bulk btn-bulk-restore" id="bulkArchivedStaffTicketsRestoreBtn" title="Restore selected tickets">
+                                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+                                <span>Restore Selected</span>
+                            </button>
+                            <button type="button" class="btn-bulk btn-bulk-delete" id="bulkArchivedStaffTicketsDeleteBtn" title="Delete selected tickets permanently">
+                                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                                <span>Delete Permanently</span>
+                            </button>
+                            <button type="button" class="bulk-close-btn" id="archivedStaffTicketsBulkBarCloseBtn" title="Clear selection" aria-label="Clear selection">&times;</button>
+                        </div>
+                    </div>
+
+                    <div class="table-wrap" style="margin-top: 16px;">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th class="th-checkbox"><input type="checkbox" id="selectAllArchivedStaffTickets" aria-label="Select all archived walk-in tickets"></th>
+                                    <th>Date Logged</th>
+                                    <th>Name</th>
+                                    <th>Contact</th>
+                                    <th>Issue</th>
+                                    <th>Priority</th>
+                                    <th>Status</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="archivedStaffTicketsBody"></tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- Section 4: Archived Portal Inquiries -->
+                <header class="archive-section-header" id="archivedCustomerInquiriesHeader">
+                    <div class="section-title-wrap">
+                        <span class="eyebrow">Customer Portal Support</span>
+                        <h2>Archived Portal Inquiries</h2>
+                        <p class="section-sub">Resolved customer support messages submitted through the member portal.</p>
+                    </div>
+                </header>
+                <section class="content-section archive-container" id="archivedCustomerInquiriesSection">
+                    <div class="card-head">
+                        <div>
+                            <h2>Archived Portal Inquiries</h2>
+                        </div>
+                        <input type="text" id="archiveCustomerInquirySearch" class="search-input archive-search-input" placeholder="Search archived portal inquiries..." aria-label="Search archived portal inquiries">
+                    </div>
+
+                    <div id="archivedCustomerInquiriesBulkActionBar" class="bulk-action-bar" hidden style="display: none; margin-top: 14px; margin-bottom: 16px;">
+                        <div class="bulk-bar-left">
+                            <span class="bulk-selection-count">
+                                <span class="bulk-count-badge" id="archivedCustomerInquiriesBulkSelectedCount">0</span>
+                                <span id="archivedCustomerInquiriesBulkSelectedLabel">inquiries selected</span>
+                            </span>
+                            <button type="button" class="bulk-btn-link" id="archivedCustomerInquiriesBulkSelectAllMatchingBtn">Select all matching (<span id="archivedCustomerInquiriesBulkTotalMatchingCount">0</span>)</button>
+                            <button type="button" class="bulk-btn-link" id="archivedCustomerInquiriesBulkDeselectBtn">Clear selection</button>
+                        </div>
+                        <div class="bulk-bar-actions">
+                            <button type="button" class="btn-bulk btn-bulk-restore" id="bulkArchivedCustomerInquiriesRestoreBtn" title="Restore selected inquiries">
+                                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+                                <span>Restore Selected</span>
+                            </button>
+                            <button type="button" class="btn-bulk btn-bulk-delete" id="bulkArchivedCustomerInquiriesDeleteBtn" title="Delete selected inquiries permanently">
+                                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                                <span>Delete Permanently</span>
+                            </button>
+                            <button type="button" class="bulk-close-btn" id="archivedCustomerInquiriesBulkBarCloseBtn" title="Clear selection" aria-label="Clear selection">&times;</button>
+                        </div>
+                    </div>
+
+                    <div class="table-wrap" style="margin-top: 16px;">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th class="th-checkbox"><input type="checkbox" id="selectAllArchivedCustomerInquiries" aria-label="Select all archived customer inquiries"></th>
+                                    <th>Date Logged</th>
+                                    <th>Name</th>
+                                    <th>Contact</th>
+                                    <th>Message</th>
+                                    <th>Priority</th>
+                                    <th>Status</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="archivedCustomerInquiriesBody"></tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- Section 5: Archived Pipeline Leads -->
+                <header class="archive-section-header" id="archivedLeadsHeader">
+                    <div class="section-title-wrap">
+                        <span class="eyebrow">Sales Pipeline &amp; Leads</span>
+                        <h2>Archived Pipeline Leads</h2>
+                        <p class="section-sub">Filed prospecting leads, assigned staff agents, and sales stage history.</p>
+                    </div>
+                </header>
+                <section class="content-section archive-container" id="archivedLeadsSection">
+                    <div class="card-head">
+                        <div>
+                            <h2>Archived Pipeline Leads</h2>
+                        </div>
+                        <input type="text" id="archiveLeadSearch" class="search-input archive-search-input" placeholder="Search archived leads..." aria-label="Search archived leads">
+                    </div>
+
+                    <div id="archivedLeadsBulkActionBar" class="bulk-action-bar" hidden style="display: none; margin-top: 14px; margin-bottom: 16px;">
+                        <div class="bulk-bar-left">
+                            <span class="bulk-selection-count">
+                                <span class="bulk-count-badge" id="archivedLeadsBulkSelectedCount">0</span>
+                                <span id="archivedLeadsBulkSelectedLabel">leads selected</span>
+                            </span>
+                            <button type="button" class="bulk-btn-link" id="archivedLeadsBulkSelectAllMatchingBtn">Select all matching (<span id="archivedLeadsBulkTotalMatchingCount">0</span>)</button>
+                            <button type="button" class="bulk-btn-link" id="archivedLeadsBulkDeselectBtn">Clear selection</button>
+                        </div>
+                        <div class="bulk-bar-actions">
+                            <button type="button" class="btn-bulk btn-bulk-restore" id="bulkArchivedLeadsRestoreBtn" title="Restore selected leads">
+                                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+                                <span>Restore Selected</span>
+                            </button>
+                            <button type="button" class="btn-bulk btn-bulk-delete" id="bulkArchivedLeadsDeleteBtn" title="Delete selected leads permanently">
+                                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                                <span>Delete Permanently</span>
+                            </button>
+                            <button type="button" class="bulk-close-btn" id="archivedLeadsBulkBarCloseBtn" title="Clear selection" aria-label="Clear selection">&times;</button>
+                        </div>
+                    </div>
+
+                    <div class="table-wrap" style="margin-top: 16px;">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th class="th-checkbox"><input type="checkbox" id="selectAllArchivedLeads" aria-label="Select all archived leads"></th>
+                                    <th>Name</th>
+                                    <th>Assigned Staff</th>
+                                    <th>Tier</th>
+                                    <th>Stage</th>
+                                    <th>Follow-up</th>
+                                    <th>Status</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="archivedLeadsBody"></tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- Section 6: Archived Sessions -->
+                <header class="archive-section-header" id="archivedSessionsHeader">
+                    <div class="section-title-wrap">
+                        <span class="eyebrow">Training &amp; Appointments</span>
+                        <h2>Archived Sessions</h2>
+                        <p class="section-sub">Completed, missed, and cancelled training session logs filed from the schedule.</p>
+                    </div>
+                </header>
+                <section class="content-section archive-container" id="archivedSessionsSection">
+                    <div class="card-head">
+                        <div>
+                            <h2>Archived Sessions</h2>
+                        </div>
+                        <input type="text" id="archiveSessionSearch" class="search-input archive-search-input" placeholder="Search archived sessions..." aria-label="Search archived sessions">
+                    </div>
+
+                    <div id="archivedSessionsBulkActionBar" class="bulk-action-bar" hidden style="display: none; margin-top: 14px; margin-bottom: 16px;">
+                        <div class="bulk-bar-left">
+                            <span class="bulk-selection-count">
+                                <span class="bulk-count-badge" id="archivedSessionsBulkSelectedCount">0</span>
+                                <span id="archivedSessionsBulkSelectedLabel">sessions selected</span>
+                            </span>
+                            <button type="button" class="bulk-btn-link" id="archivedSessionsBulkSelectAllMatchingBtn">Select all matching (<span id="archivedSessionsBulkTotalMatchingCount">0</span>)</button>
+                            <button type="button" class="bulk-btn-link" id="archivedSessionsBulkDeselectBtn">Clear selection</button>
+                        </div>
+                        <div class="bulk-bar-actions">
+                            <button type="button" class="btn-bulk btn-bulk-restore" id="bulkArchivedSessionsRestoreBtn" title="Restore selected sessions">
+                                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+                                <span>Restore Selected</span>
+                            </button>
+                            <button type="button" class="btn-bulk btn-bulk-delete" id="bulkArchivedSessionsDeleteBtn" title="Delete selected sessions permanently">
+                                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                                <span>Delete Permanently</span>
+                            </button>
+                            <button type="button" class="bulk-close-btn" id="archivedSessionsBulkBarCloseBtn" title="Clear selection" aria-label="Clear selection">&times;</button>
+                        </div>
+                    </div>
+
+                    <div class="table-wrap" style="margin-top: 16px;">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th class="th-checkbox"><input type="checkbox" id="selectAllArchivedSessions" aria-label="Select all archived sessions"></th>
+                                    <th>Client</th>
+                                    <th>Date</th>
+                                    <th>Time</th>
+                                    <th>Type</th>
+                                    <th>Status</th>
+                                    <th>Coach</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="archivedSessionsBody"></tbody>
+                        </table>
+                    </div>
+                </section>
+            </main>
+        </div>
+    </div>
+
+    <script src="js/utils.js" defer></script>
+    <script src="js/data.js" defer></script>
+    <script src="js/ui.js" defer></script>
+    <script src="js/auth.js" defer></script>
+    <script src="js/members.js" defer></script>
+    <script src="js/leads.js" defer></script>
+    <script src="js/tickets.js" defer></script>
+    <script src="js/coaches.js" defer></script>
+    <script src="js/dashboard.js" defer></script>
+    <script src="js/main.js" defer></script>
+    <script src="js/archive.js" defer></script>
+</body>
+</html>
