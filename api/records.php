@@ -13,7 +13,10 @@ if ($action === 'list') {
     $stmt->execute();
     $rows = $stmt->get_result();
     $records = [];
-    while ($row = $rows->fetch_assoc()) $records[] = json_decode($row['data_json'], true);
+    while ($row = $rows->fetch_assoc()) {
+        $decoded = json_decode($row['data_json'], true);
+        $records[] = is_array($decoded) ? strip_recovery_fields($decoded) : $decoded;
+    }
     respond(['success'=>true,'data'=>$records]);
 }
 if ($action === 'create' || $action === 'update') {
