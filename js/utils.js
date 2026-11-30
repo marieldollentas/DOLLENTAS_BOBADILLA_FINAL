@@ -622,7 +622,7 @@ function contactDuplicateBlockedMessage(label, duplicate) {
 // =============================================================
 // Password Validation & Visibility Helpers
 // Rules: 8-128 chars, >=1 uppercase, >=1 lowercase, >=1 number,
-// optional special characters.
+// >=1 special character.
 // =============================================================
 
 function validatePasswordComplexity(password) {
@@ -643,6 +643,9 @@ function validatePasswordComplexity(password) {
     }
     if (!/[0-9]/.test(password)) {
         return { ok: false, reason: "Password must include at least one number (0-9)." };
+    }
+    if (!/[^A-Za-z0-9]/.test(password)) {
+        return { ok: false, reason: "Password must include at least one special character (e.g., @, #, $, !)." };
     }
     return { ok: true };
 }
@@ -678,6 +681,7 @@ function bindPasswordCriteria(inputId, criteriaContainerId) {
     const critUpper = container.querySelector(".crit-upper");
     const critLower = container.querySelector(".crit-lower");
     const critNumber = container.querySelector(".crit-number");
+    const critSpecial = container.querySelector(".crit-special");
 
     const updateCriteria = () => {
         const val = input.value || "";
@@ -685,11 +689,13 @@ function bindPasswordCriteria(inputId, criteriaContainerId) {
         const hasUpper = /[A-Z]/.test(val);
         const hasLower = /[a-z]/.test(val);
         const hasNumber = /[0-9]/.test(val);
+        const hasSpecial = /[^A-Za-z0-9]/.test(val);
 
         if (critLength) critLength.classList.toggle("met", hasLength);
         if (critUpper) critUpper.classList.toggle("met", hasUpper);
         if (critLower) critLower.classList.toggle("met", hasLower);
         if (critNumber) critNumber.classList.toggle("met", hasNumber);
+        if (critSpecial) critSpecial.classList.toggle("met", hasSpecial);
     };
 
     input.addEventListener("input", updateCriteria);

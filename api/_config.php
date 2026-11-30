@@ -45,6 +45,23 @@ function valid_email_fields(mixed $value, string $path = ''): ?string {
     }
     return null;
 }
+function valid_password_fields(mixed $value, string $path = ''): ?string {
+    if (!is_array($value)) return null;
+    foreach ($value as $key => $item) {
+        if (is_array($item)) {
+            $error = valid_password_fields($item, $path . '.' . $key);
+            if ($error) return $error;
+        } elseif (strtolower((string)$key) === 'password' && is_string($item) && $item !== '') {
+            if (strlen($item) < 8) return 'Password must be at least 8 characters long.';
+            if (strlen($item) > 128) return 'Password cannot exceed 128 characters.';
+            if (!preg_match('/[A-Z]/', $item)) return 'Password must include at least one uppercase letter (A-Z).';
+            if (!preg_match('/[a-z]/', $item)) return 'Password must include at least one lowercase letter (a-z).';
+            if (!preg_match('/[0-9]/', $item)) return 'Password must include at least one number (0-9).';
+            if (!preg_match('/[^A-Za-z0-9]/', $item)) return 'Password must include at least one special character (e.g., @, #, $, !).';
+        }
+    }
+    return null;
+}
 function collection_table(string $key): ?string {
     return COLLECTION_TABLES[$key] ?? null;
 }

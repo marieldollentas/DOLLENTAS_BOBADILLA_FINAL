@@ -33,6 +33,10 @@ if ($action === 'create' || $action === 'update') {
     }
     $emailError = valid_email_fields($record);
     if ($emailError) respond(['success'=>false,'message'=>$emailError], 422);
+    if ($key === 'crmCustomers') {
+        $passwordError = valid_password_fields($record);
+        if ($passwordError) respond(['success'=>false,'message'=>$passwordError], 422);
+    }
     if ($action === 'create' && $id === '') $id = (string)($record['id'] ?? bin2hex(random_bytes(12)));
     if ($action === 'update' && $id === '') respond(['success'=>false,'message'=>'Record ID is required.'], 422);
     $record['id'] = $id;

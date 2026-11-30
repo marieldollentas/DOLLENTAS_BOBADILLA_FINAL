@@ -19,6 +19,10 @@ if ($table !== null) {
             if (!is_array($record)) continue;
             $emailError = valid_email_fields($record);
             if ($emailError) throw new InvalidArgumentException($emailError);
+            if ($key === 'crmCustomers') {
+                $passwordError = valid_password_fields($record);
+                if ($passwordError) throw new InvalidArgumentException($passwordError);
+            }
             $recordId = isset($record['id']) ? (string)$record['id'] : (string)$index;
             if ($recordId === '') $recordId = (string)$index;
             $json = json_encode($record, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
