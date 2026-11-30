@@ -65,11 +65,12 @@ function tierDurationMonths(tier) {
 // Split from script.js - whole top-level blocks moved verbatim, no behavior change.
 function computeExpirationDate(months, base) {
     const d = new Date(base);
+    const originalDay = d.getDate();
     d.setMonth(d.getMonth() + months);
-    const y = d.getFullYear();
-    const m = String(d.getMonth() + 1).padStart(2, "0");
-    const day = String(d.getDate()).padStart(2, "0");
-    return `${y}-${m}-${day}`;
+    if (d.getDate() < originalDay) {
+        d.setDate(0);
+    }
+    return localISODate(d);
 }
 
 // Random, unique 8-digit Key Fob Number used as the customer's username
@@ -331,7 +332,7 @@ function addMonthsSafe(dateStr, months) {
     if (d.getDate() < originalDay) {
         d.setDate(0);
     }
-    return d.toISOString().split("T")[0];
+    return localISODate(d);
 }
 
 

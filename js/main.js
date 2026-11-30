@@ -42,6 +42,9 @@ window.crmReady(() => {
         return count;
     }
 
+    window.countActiveMembers = countActiveMembers;
+    window.countExpiringMembers = countExpiringMembers;
+
     function countOpenTickets() {
         const all = [
             ...JSON.parse(localStorage.getItem("crmStaffTickets") || "[]"),
