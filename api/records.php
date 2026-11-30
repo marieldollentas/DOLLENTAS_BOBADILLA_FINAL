@@ -34,6 +34,13 @@ if ($action === 'create' || $action === 'update') {
             respond(['success'=>false,'message'=>ucfirst(str_replace('_', ' ', $field)).' is required.'], 422);
         }
     }
+    if ($key === 'crmPipelineLeads') {
+        $phone = isset($record['phone']) ? trim((string)$record['phone']) : '';
+        $email = isset($record['email']) ? trim((string)$record['email']) : '';
+        if ($phone === '' && $email === '') {
+            respond(['success'=>false,'message'=>'Either email or phone is required.'], 422);
+        }
+    }
     $emailError = valid_email_fields($record);
     if ($emailError) respond(['success'=>false,'message'=>$emailError], 422);
     if ($key === 'crmCustomers') {

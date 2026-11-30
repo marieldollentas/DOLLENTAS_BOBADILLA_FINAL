@@ -593,6 +593,11 @@ document.addEventListener("DOMContentLoaded", () => {
                 return;
             }
 
+            if (!phoneVal && !emailVal) {
+                alert("Please provide at least a phone number or an email address for follow-up.");
+                return;
+            }
+
             const followUpInput = document.getElementById("leadFollowUp");
             const followUpVal = followUpInput.value;
             const editingId = document.getElementById("leadId").value;
@@ -1746,6 +1751,8 @@ window.submitInquiry = () => {
     const closeTicketModal = document.getElementById("closeTicketModal");
     const ticketForm = document.getElementById("ticketForm");
 
+    bindPhPhoneInput(document.getElementById("ticketPhone"));
+
     if (openTicketModal && ticketModal) {
         openTicketModal.addEventListener("click", () => {
             ticketModal.style.display = "flex";
@@ -1767,7 +1774,9 @@ window.submitInquiry = () => {
             e.preventDefault();
             const nameParts = readNameInputs("ticket");
             const name = nameParts.name;
-            const contact = document.getElementById("ticketContact").value.trim();
+            const email = document.getElementById("ticketEmail").value.trim();
+            const phoneInput = document.getElementById("ticketPhone").value.trim();
+            const phone = phoneInput ? phLocalNumber(phoneInput) : "";
             const priority = document.getElementById("ticketPriority").value;
             const status = document.getElementById("ticketStatus").value;
             const issue = document.getElementById("ticketIssue").value.trim();
@@ -1777,6 +1786,27 @@ window.submitInquiry = () => {
                 return;
             }
 
+            if (![nameParts.firstName, nameParts.middleName, nameParts.lastName].every(isValidPersonName)) {
+                alert("Names may only contain letters and spaces. Numbers and special characters are not allowed, except ñ or Ñ.");
+                return;
+            }
+
+            if (!email && !phoneInput) {
+                alert("Please provide at least an email address or a phone number.");
+                return;
+            }
+
+            if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+                alert("Please enter a valid email address.");
+                return;
+            }
+
+            if (phoneInput && !/^0\d{10}$/.test(phone)) {
+                alert("Enter a valid Philippine mobile number (09XX XXX XXXX or +63 9XX XXX XXXX).");
+                return;
+            }
+
+            const contact = [email, phone].filter(Boolean).join(" | ");
             const tickets = JSON.parse(localStorage.getItem("crmStaffTickets") || "[]");
             const now = new Date().toISOString();
             tickets.push({
@@ -1786,6 +1816,8 @@ window.submitInquiry = () => {
                 firstName: nameParts.firstName,
                 middleName: nameParts.middleName,
                 lastName: nameParts.lastName,
+                email,
+                phone,
                 contact,
                 issue,
                 priority,

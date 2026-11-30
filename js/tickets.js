@@ -1089,7 +1089,8 @@ function openTicketDetails(id, source, buttonElement) {
 
     document.getElementById("detailsTitle").textContent = isStaff ? "Walk-in Ticket Details" : "Customer Inquiry Details";
     document.getElementById("detailsName").textContent = item.name;
-    document.getElementById("detailsContact").textContent = item.contact || [item.email, item.phone, item.address].filter(Boolean).join(" | ") || "—";
+    document.getElementById("detailsEmail").textContent = item.email || contactRecordEmail(item) || "—";
+    document.getElementById("detailsPhone").textContent = item.phone || contactRecordPhone(item) || "—";
     document.getElementById("detailsDate").textContent = formatDateLogged(item.date);
     document.getElementById("detailsPriority").value = item.priority || PRIORITY_NOT_DEFINED;
     document.getElementById("detailsStatus").value = item.status || "Open";
