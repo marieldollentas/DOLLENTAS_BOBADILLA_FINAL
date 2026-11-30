@@ -81,7 +81,7 @@
                     <h2 id="forgotPasswordTitle" style="font-size: 18px; margin: 0;">Reset Customer Password</h2>
                 </div>
             </div>
-            <p class="card-meta" style="margin-bottom: 16px;">Verify your registered membership details to reset your customer account password.</p>
+            <p class="card-meta" style="margin-bottom: 16px;">Enter your Key Fob Number or registered email address and the 6-digit Recovery PIN you created during registration.</p>
 
             <!-- Step 1: Verification Form -->
             <form id="forgotStepVerify">
@@ -90,18 +90,13 @@
                     <input type="text" id="forgotIdentifier" class="search-input" placeholder="e.g. 12345678 or name@example.com" required autocomplete="username">
                 </div>
                 <div class="form-group">
-                    <label for="forgotBirthday">Date of Birth <span style="color: var(--danger);">*</span></label>
-                    <input type="date" id="forgotBirthday" class="search-input" required autocomplete="bday">
-                </div>
-                <div class="form-group">
-                    <label for="forgotPhone">Registered Phone (Optional)</label>
-                    <div class="phone-field">
-                        <span class="phone-prefix" aria-hidden="true">
-                            <span>+63</span>
-                        </span>
-                        <input type="tel" id="forgotPhone" class="search-input" placeholder="912 345 6789" inputmode="numeric">
+                    <label for="forgotPin">6-digit Recovery PIN <span style="color: var(--danger);">*</span></label>
+                    <div class="password-field">
+                        <input type="password" id="forgotPin" class="search-input" placeholder="Enter 6-digit PIN" inputmode="numeric" pattern="[0-9]{6}" minlength="6" maxlength="6" required autocomplete="off">
+                        <button type="button" class="password-toggle-btn" aria-label="Show PIN" title="Show PIN" data-toggle-for="forgotPin">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                        </button>
                     </div>
-                    <p class="card-meta" style="margin-top: 4px;">Optional alternate verification if your birthday cannot be verified.</p>
                 </div>
                 <p class="error-msg" id="forgotVerifyError" style="margin-top: 6px;"></p>
                 <div class="modal-actions" style="margin-top: 16px; padding-top: 14px;">

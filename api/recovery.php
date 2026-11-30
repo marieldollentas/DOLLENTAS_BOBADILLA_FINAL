@@ -2,12 +2,23 @@
 require_once __DIR__ . '/_config.php';
 global $conn;
 
+if (session_status() === PHP_SESSION_NONE) {
+    $secureCookie = !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off';
+    session_set_cookie_params(['lifetime'=>0,'path'=>'/','httponly'=>true,'samesite'=>'Lax','secure'=>$secureCookie]);
+    session_start();
+}
+
 if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
     respond(['success'=>false,'message'=>'This endpoint only accepts POST requests.'], 405);
 }
 
 $input = request_data();
 $action = (string)($input['action'] ?? '');
+
+if ($action === 'cancel_recovery') {
+    unset($_SESSION['recovery_auth']);
+    respond(['success'=>true]);
+}
 
 function recovery_member(\mysqli $conn, string $identifier): ?array {
     $needle = strtolower(trim($identifier));
@@ -107,6 +118,7 @@ if ($action === 'set_pin') {
 }
 
 if ($action === 'verify_pin') {
+    unset($_SESSION['recovery_auth']);
     $pin = recovery_string($input, 'pin');
     if (!recovery_pin_valid($pin)) respond(['success'=>false,'message'=>'Invalid recovery PIN.'], 401);
 
@@ -168,52 +180,64 @@ if ($action === 'verify_pin') {
         $stale->execute();
         $stale->close();
 
-        $token = bin2hex(random_bytes(32));
-        $tokenHash = hash('sha256', $token);
+        $authId = bin2hex(random_bytes(32));
+        $authHash = hash('sha256', $authId);
+        $_SESSION['recovery_auth'] = [
+            'id' => $authId,
+            'member_ref' => $memberRef,
+            'expires_at' => time() + 900
+        ];
         $insert = $conn->prepare(
             "INSERT INTO `crm_password_resets` (member_ref, token_hash, expires_at)
              VALUES (?, ?, DATE_ADD(NOW(), INTERVAL 15 MINUTE))"
         );
-        $insert->bind_param('ss', $memberRef, $tokenHash);
+        $insert->bind_param('ss', $memberRef, $authHash);
         $insert->execute();
         $insert->close();
 
         $conn->commit();
     } catch (Throwable $e) {
+        unset($_SESSION['recovery_auth']);
         $conn->rollback();
         respond(['success'=>false,'message'=>'Could not verify the Recovery PIN. Please try again.'], 500);
     }
-    respond(['success'=>true,'resetToken'=>$token,'expiresInSeconds'=>900]);
+    respond(['success'=>true,'keyFob'=>$memberRef,'name'=>(string)($member['name'] ?? 'Valued Member'),'expiresInSeconds'=>900]);
 }
 
 if ($action === 'reset_password') {
-    $token = recovery_string($input, 'resetToken');
     $newPassword = recovery_string($input, 'newPassword');
     $confirmPassword = recovery_string($input, 'confirmPassword');
     if ($confirmPassword === '') $confirmPassword = recovery_string($input, 'confirm');
-    if (!preg_match('/^[a-f0-9]{64}$/', $token)) respond(['success'=>false,'message'=>'Invalid or expired recovery authorization.'], 401);
     if ($newPassword === '') respond(['success'=>false,'message'=>'Password is required.'], 422);
     $passwordError = valid_password_fields(['password' => $newPassword]);
     if ($passwordError) respond(['success'=>false,'message'=>$passwordError], 422);
     if ($newPassword !== $confirmPassword) respond(['success'=>false,'message'=>'Passwords do not match.'], 422);
 
+    $auth = $_SESSION['recovery_auth'] ?? null;
+    if (!is_array($auth) || empty($auth['id']) || empty($auth['member_ref']) || (int)($auth['expires_at'] ?? 0) < time()) {
+        unset($_SESSION['recovery_auth']);
+        respond(['success'=>false,'message'=>'Recovery authorization is missing or has expired. Please verify your Recovery PIN again.'], 401);
+    }
+    $authMemberRef = (string)$auth['member_ref'];
+
     $conn->begin_transaction();
     try {
-        $tokenHash = hash('sha256', $token);
+        $authHash = hash('sha256', (string)$auth['id']);
         $stmt = $conn->prepare(
             "SELECT id, member_ref FROM `crm_password_resets`
              WHERE token_hash = ? AND used_at IS NULL AND expires_at > NOW() FOR UPDATE"
         );
-        $stmt->bind_param('s', $tokenHash);
+        $stmt->bind_param('s', $authHash);
         $stmt->execute();
         $tokenRow = $stmt->get_result()->fetch_assoc();
         $stmt->close();
-        if (!$tokenRow) {
+        if (!$tokenRow || (string)$tokenRow['member_ref'] !== $authMemberRef) {
             $conn->rollback();
-            respond(['success'=>false,'message'=>'Invalid or expired recovery authorization.'], 401);
+            unset($_SESSION['recovery_auth']);
+            respond(['success'=>false,'message'=>'Recovery authorization is missing or has expired. Please verify your Recovery PIN again.'], 401);
         }
 
-        $memberRef = (string)$tokenRow['member_ref'];
+        $memberRef = $authMemberRef;
         $member = recovery_member($conn, $memberRef);
         if (!$member) {
             $conn->rollback();
@@ -247,9 +271,9 @@ if ($action === 'reset_password') {
         $updateMember->execute();
         $updateMember->close();
 
-        $tokenId = (int)$tokenRow['id'];
+        $authRowId = (int)$tokenRow['id'];
         $useToken = $conn->prepare("UPDATE `crm_password_resets` SET used_at = NOW() WHERE id = ?");
-        $useToken->bind_param('i', $tokenId);
+        $useToken->bind_param('i', $authRowId);
         $useToken->execute();
         $useToken->close();
 
@@ -259,6 +283,8 @@ if ($action === 'reset_password') {
         $removePin->close();
 
         $conn->commit();
+        unset($_SESSION['recovery_auth']);
+        session_regenerate_id(true);
     } catch (Throwable $e) {
         $conn->rollback();
         respond(['success'=>false,'message'=>'Could not reset the password. Please try again.'], 500);
