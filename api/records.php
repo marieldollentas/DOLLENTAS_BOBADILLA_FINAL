@@ -39,6 +39,7 @@ if ($action === 'create' || $action === 'update') {
     }
     if ($action === 'create' && $id === '') $id = (string)($record['id'] ?? bin2hex(random_bytes(12)));
     if ($action === 'update' && $id === '') respond(['success'=>false,'message'=>'Record ID is required.'], 422);
+    $record = strip_recovery_fields($record);
     $record['id'] = $id;
     $json = json_encode($record, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
     if ($action === 'create') {

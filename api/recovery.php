@@ -42,7 +42,7 @@ function recovery_member(\mysqli $conn, string $identifier): ?array {
 }
 
 function recovery_pin_valid($pin): bool {
-    return is_string($pin) && preg_match('/^[0-9]{4,8}$/', $pin) === 1;
+    return is_string($pin) && preg_match('/^[0-9]{6}$/', $pin) === 1;
 }
 
 function recovery_phone_digits($value): string {
@@ -74,7 +74,7 @@ if ($action === 'identify') {
 
 if ($action === 'set_pin') {
     $pin = recovery_string($input, 'pin');
-    if (!recovery_pin_valid($pin)) respond(['success'=>false,'message'=>'Recovery PIN must be 4 to 8 digits.'], 422);
+    if (!recovery_pin_valid($pin)) respond(['success'=>false,'message'=>'Recovery PIN must be exactly 6 numeric digits.'], 422);
 
     $member = recovery_member($conn, recovery_string($input, 'identifier'));
     if (!$member) respond(['success'=>false,'message'=>'No active member account was found for that Key Fob Number or email.'], 404);
@@ -97,7 +97,6 @@ if ($action === 'set_pin') {
             "INSERT INTO `crm_recovery_pins` (member_ref, record_id, pin_hash, failed_attempts, locked_until, expires_at)
              VALUES (?, ?, ?, 0, NULL, DATE_ADD(NOW(), INTERVAL 24 HOUR))
              ON DUPLICATE KEY UPDATE record_id=VALUES(record_id), pin_hash=VALUES(pin_hash),
-                failed_attempts=0, locked_until=NULL,
                 expires_at=DATE_ADD(NOW(), INTERVAL 24 HOUR), updated_at=NOW()"
         );
         $stmt->bind_param('sss', $memberRef, $recordId, $hash);
@@ -142,7 +141,7 @@ if ($action === 'verify_pin') {
 
         if (!$row) {
             $conn->rollback();
-            respond(['success'=>false,'message'=>'Invalid recovery PIN or identifier.'], 401);
+            respond(['success'=>false,'message'=>'This account does not have a Recovery PIN registered. Recovery by PIN is unavailable; please contact the front desk for help.'], 404);
         }
         if ((int)$row['is_locked'] === 1) {
             $conn->rollback();

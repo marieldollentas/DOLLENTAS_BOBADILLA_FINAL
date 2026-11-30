@@ -62,6 +62,15 @@ function valid_password_fields(mixed $value, string $path = ''): ?string {
     }
     return null;
 }
+function strip_recovery_fields(array $record): array {
+    $blocked = ['pin','pinhash','recoverypin','token','tokenhash','resettoken','recoverytoken'];
+    foreach (array_keys($record) as $key) {
+        if (in_array(strtolower(preg_replace('/[^a-z0-9]/i', '', (string)$key)), $blocked, true)) {
+            unset($record[$key]);
+        }
+    }
+    return $record;
+}
 function collection_table(string $key): ?string {
     return COLLECTION_TABLES[$key] ?? null;
 }
