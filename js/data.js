@@ -2,7 +2,7 @@
 // Split from script.js - whole top-level blocks moved verbatim, no behavior change.
 // One-time cleanup: older versions seeded demo customers/tickets into localStorage.
 // Remove those exact seeded records (matched by name + contact) without touching real data.
-(function purgeSeededDemoData() {
+window.crmReady(function purgeSeededDemoData() {
     try {
         if (localStorage.getItem("crmPurgedDemoSeed1")) return;
 
@@ -29,14 +29,14 @@
                 if (!Array.isArray(list)) return;
                 const kept = list.filter(item => !isDemo(item));
                 if (kept.length !== list.length) {
-                    localStorage.setItem(key, JSON.stringify(kept));
+                    window.crmSetItem(key, JSON.stringify(kept));
                 }
             } catch (e) { /* skip malformed storage */ }
         });
 
-        localStorage.setItem("crmPurgedDemoSeed1", "1");
+        window.crmSetItem("crmPurgedDemoSeed1", "1");
     } catch (e) { /* non-critical */ }
-})();
+});
 
 
 // js-split:file=data.js part=2of59
@@ -56,7 +56,7 @@ function getTicketStorage(source) {
 // js-split:file=data.js part=4of59
 // Split from script.js - whole top-level blocks moved verbatim, no behavior change.
 function saveTicketStorage(source, list) {
-    localStorage.setItem(source === "staff" ? "crmStaffTickets" : "crmInquiries", JSON.stringify(list));
+    window.crmSetItem(source === "staff" ? "crmStaffTickets" : "crmInquiries", JSON.stringify(list));
 }
 
 
@@ -122,7 +122,7 @@ const DEFAULT_STAFF_DIRECTORY = [
 function getPipelineStaffList() {
     const raw = localStorage.getItem(PIPELINE_STAFF_KEY);
     if (!raw) {
-        localStorage.setItem(PIPELINE_STAFF_KEY, JSON.stringify(DEFAULT_STAFF_DIRECTORY));
+        window.crmSetItem(PIPELINE_STAFF_KEY, JSON.stringify(DEFAULT_STAFF_DIRECTORY));
         return DEFAULT_STAFF_DIRECTORY.map(s => ({ ...s }));
     }
     try {
@@ -133,7 +133,7 @@ function getPipelineStaffList() {
 }
 
 function savePipelineStaffList(list) {
-    localStorage.setItem(PIPELINE_STAFF_KEY, JSON.stringify(list));
+    window.crmSetItem(PIPELINE_STAFF_KEY, JSON.stringify(list));
     syncPipelineStaffArray();
 }
 
@@ -161,7 +161,7 @@ function syncPipelineStaffArray() {
 // js-split:file=data.js part=7of59
 // Split from script.js - whole top-level blocks moved verbatim, no behavior change.
 const PIPELINE_STAFF = ["Coach Joeff", "Agent Mariel"];
-syncPipelineStaffArray();
+window.crmReady(syncPipelineStaffArray);
 
 // Legacy names kept so leads saved before the staff rename still resolve to a
 // valid option instead of appearing as an unassigned staff member.
@@ -206,7 +206,7 @@ function getPipelineLeads() {
 // js-split:file=data.js part=11of59
 // Split from script.js - whole top-level blocks moved verbatim, no behavior change.
 function savePipelineLeads(list) {
-    localStorage.setItem(PIPELINE_KEY, JSON.stringify(list));
+    window.crmSetItem(PIPELINE_KEY, JSON.stringify(list));
 }
 
 
@@ -255,7 +255,7 @@ function getCampaigns() {
 // js-split:file=data.js part=17of59
 // Split from script.js - whole top-level blocks moved verbatim, no behavior change.
 function saveCampaigns(list) {
-    localStorage.setItem(CAMPAIGN_KEY, JSON.stringify(list));
+    window.crmSetItem(CAMPAIGN_KEY, JSON.stringify(list));
 }
 
 
@@ -648,7 +648,7 @@ function getArchivedCoaches() {
 // js-split:file=data.js part=52of59
 // Split from script.js - whole top-level blocks moved verbatim, no behavior change.
 function saveCoaches(list) {
-    localStorage.setItem(COACH_KEY, JSON.stringify(list));
+    window.crmSetItem(COACH_KEY, JSON.stringify(list));
 }
 
 
@@ -664,7 +664,7 @@ function getCoachAssignments() {
 // js-split:file=data.js part=54of59
 // Split from script.js - whole top-level blocks moved verbatim, no behavior change.
 function saveCoachAssignments(list) {
-    localStorage.setItem(COACH_ASSIGNMENT_KEY, JSON.stringify(list));
+    window.crmSetItem(COACH_ASSIGNMENT_KEY, JSON.stringify(list));
 }
 
 
@@ -680,7 +680,7 @@ function getCoachSessions() {
 // js-split:file=data.js part=56of59
 // Split from script.js - whole top-level blocks moved verbatim, no behavior change.
 function saveCoachSessions(list) {
-    localStorage.setItem(COACH_SESSION_KEY, JSON.stringify(list));
+    window.crmSetItem(COACH_SESSION_KEY, JSON.stringify(list));
 }
 
 // Records saved before coaches could hold several specializations carry a

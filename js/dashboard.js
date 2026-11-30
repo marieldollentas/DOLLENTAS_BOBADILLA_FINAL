@@ -527,7 +527,7 @@ function renderDashboardCharts() {
 
 // js-split:file=dashboard.js part=20of30
 // Split from script.js - whole top-level blocks moved verbatim, no behavior change.
-document.addEventListener("DOMContentLoaded", () => {
+window.crmReady(() => {
     const setText = (id, value) => {
         const el = document.getElementById(id);
         if (el) el.textContent = value;
@@ -773,7 +773,7 @@ function logActivity(entry) {
             href: "",
             ...(entry || {})
         });
-        localStorage.setItem(ACTIVITY_KEY, JSON.stringify(list.slice(0, ACTIVITY_LOG_LIMIT)));
+        window.crmSetItem(ACTIVITY_KEY, JSON.stringify(list.slice(0, ACTIVITY_LOG_LIMIT)));
         if (typeof renderRecentActivity === "function") {
             renderRecentActivity();
         }
@@ -790,7 +790,7 @@ function logActivity(entry) {
 function replaceActivityForLead(entry, href) {
     try {
         const kept = getActivities().filter(row => !(row.type === entry.type && row.href === href));
-        localStorage.setItem(ACTIVITY_KEY, JSON.stringify(kept));
+        window.crmSetItem(ACTIVITY_KEY, JSON.stringify(kept));
         logActivity(entry);
     } catch (e) { /* the activity feed must never block a CRM action */ }
 }
@@ -907,7 +907,7 @@ function getDismissedActivityIds() {
 function saveDismissedActivityIds(set) {
     try {
         const arr = Array.from(set || []);
-        localStorage.setItem(DISMISSED_ACTIVITIES_KEY, JSON.stringify(arr.slice(-200)));
+        window.crmSetItem(DISMISSED_ACTIVITIES_KEY, JSON.stringify(arr.slice(-200)));
     } catch (e) {}
 }
 
@@ -927,7 +927,7 @@ function getUnreadNotificationCount(feed) {
 
 function markNotificationsAsRead() {
     try {
-        localStorage.setItem(LAST_READ_KEY, new Date().toISOString());
+        window.crmSetItem(LAST_READ_KEY, new Date().toISOString());
     } catch (e) {}
 
     const badge = document.getElementById("notificationBadge");
@@ -946,9 +946,9 @@ function clearAllActivities() {
             if (key) dismissed.add(key);
         });
         saveDismissedActivityIds(dismissed);
-        localStorage.setItem(ACTIVITY_KEY, JSON.stringify([]));
-        localStorage.setItem("crmActivitiesClearedAt", new Date().toISOString());
-        localStorage.setItem(LAST_READ_KEY, new Date().toISOString());
+        window.crmSetItem(ACTIVITY_KEY, JSON.stringify([]));
+        window.crmSetItem("crmActivitiesClearedAt", new Date().toISOString());
+        window.crmSetItem(LAST_READ_KEY, new Date().toISOString());
     } catch (e) {}
 
     activityExpanded = false;
@@ -966,7 +966,7 @@ function dismissActivity(id) {
             const key = entry.id || `${entry.type}-${entry.at}-${entry.title}`;
             return key !== id;
         });
-        localStorage.setItem(ACTIVITY_KEY, JSON.stringify(list));
+        window.crmSetItem(ACTIVITY_KEY, JSON.stringify(list));
     } catch (e) {}
 
     renderRecentActivity();
@@ -1188,7 +1188,7 @@ function applyActivityDeepLink() {
 
 // js-split:file=dashboard.js part=30of30
 // Split from script.js - whole top-level blocks moved verbatim, no behavior change.
-document.addEventListener("DOMContentLoaded", () => {
+window.crmReady(() => {
     applyActivityDeepLink();
     initAdminAnnouncement();
     window.addEventListener("storage", syncAdminAnnouncementFromStorage);
@@ -1273,7 +1273,7 @@ function saveAdminAnnouncement(data) {
             updatedBy: data && data.updatedBy ? data.updatedBy : "Admin Staff",
             visible: data ? data.visible !== false : true
         };
-        localStorage.setItem(ANNOUNCEMENT_STORAGE_KEY, JSON.stringify(payload));
+        window.crmSetItem(ANNOUNCEMENT_STORAGE_KEY, JSON.stringify(payload));
         if (typeof logActivity === "function") {
             logActivity({
                 type: "announcement",

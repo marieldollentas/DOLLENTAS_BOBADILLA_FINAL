@@ -1,6 +1,6 @@
 // js-split:file=main.js part=1of1
 // Split from script.js - whole top-level blocks moved verbatim, no behavior change.
-document.addEventListener("DOMContentLoaded", () => {
+window.crmReady(() => {
     // Dashboard stat helpers (shared via localStorage across pages)
     const EXPIRE_KEY = "crmExpiringCount";
     const TICKETS_KEY = "crmOpenTicketsCount";
@@ -30,7 +30,7 @@ document.addEventListener("DOMContentLoaded", () => {
         const today = new Date();
         today.setHours(0, 0, 0, 0);
         const count = getActiveDirectoryCustomers().filter(c => getMemberStatus(c, today) === "Active").length;
-        localStorage.setItem(ACTIVE_KEY, count);
+        window.crmSetItem(ACTIVE_KEY, count);
         return count;
     }
 
@@ -38,7 +38,7 @@ document.addEventListener("DOMContentLoaded", () => {
         const today = new Date();
         today.setHours(0, 0, 0, 0);
         const count = getActiveDirectoryCustomers().filter(c => customerStatus(c.exp, today) === "Expiring Soon").length;
-        localStorage.setItem(EXPIRE_KEY, count);
+        window.crmSetItem(EXPIRE_KEY, count);
         return count;
     }
 
@@ -52,7 +52,7 @@ document.addEventListener("DOMContentLoaded", () => {
             return s === "open" || s === "in progress";
         }).length;
 
-        localStorage.setItem(TICKETS_KEY, count);
+        window.crmSetItem(TICKETS_KEY, count);
         return count;
     }
 
@@ -65,7 +65,7 @@ document.addEventListener("DOMContentLoaded", () => {
             }
             return entry;
         });
-        localStorage.setItem(key, JSON.stringify(list));
+        window.crmSetItem(key, JSON.stringify(list));
     });
 
     const customerTableBody = document.getElementById("customerTableBody");
@@ -414,7 +414,7 @@ document.addEventListener("DOMContentLoaded", () => {
         record.tier = tier;
         record.exp = exp;
         record.updatedExpirationDate = exp;
-        localStorage.setItem(storeKey, JSON.stringify(list));
+        window.crmSetItem(storeKey, JSON.stringify(list));
 
         const name = record.name || "";
         const status = customerStatus(exp, new Date());
@@ -1260,7 +1260,7 @@ document.addEventListener("DOMContentLoaded", () => {
             }
 
             customers.push(member);
-            localStorage.setItem("crmCustomers", JSON.stringify(customers));
+            window.crmSetItem("crmCustomers", JSON.stringify(customers));
             logActivity({
                 type: "member",
                 title: `${name} registered as a new member`,
@@ -1380,7 +1380,7 @@ document.addEventListener("DOMContentLoaded", () => {
             if (value) record.avatar = value;
             else delete record.avatar;
             try {
-                localStorage.setItem("crmCustomers", JSON.stringify(list));
+                window.crmSetItem("crmCustomers", JSON.stringify(list));
             } catch (e) {
                 return false;
             }
@@ -1704,7 +1704,7 @@ window.submitInquiry = () => {
                 }]
             };
             inquiries.push(newInquiry);
-            localStorage.setItem("crmInquiries", JSON.stringify(inquiries));
+            window.crmSetItem("crmInquiries", JSON.stringify(inquiries));
             logActivity({
                 type: "ticket",
                 title: `${customer.name} submitted a new inquiry`,
@@ -1737,7 +1737,7 @@ window.submitInquiry = () => {
                 date: new Date().toLocaleString(),
                 avatar: customer.avatar || ""
             });
-            localStorage.setItem("crmInquiries", JSON.stringify(inquiries));
+            window.crmSetItem("crmInquiries", JSON.stringify(inquiries));
             getOpenTicketsCount();
             renderMyInquiries();
             const el = document.getElementById(`ticket-details-${id}`);
@@ -1832,7 +1832,7 @@ window.submitInquiry = () => {
                     avatar: typeof getCustomerAvatar === "function" ? getCustomerAvatar(null, { author: name }) : ""
                 }]
             });
-            localStorage.setItem("crmStaffTickets", JSON.stringify(tickets));
+            window.crmSetItem("crmStaffTickets", JSON.stringify(tickets));
 
             const newTicket = tickets[tickets.length - 1];
             logActivity({
@@ -1981,7 +1981,7 @@ window.submitInquiry = () => {
 // Archive page (archive.html): staff-only overview of everything filed away.
 // Each renderer guards on its own table body, so this listener is a no-op
 // everywhere else.
-document.addEventListener("DOMContentLoaded", () => {
+window.crmReady(() => {
     if (!document.getElementById("archivePage")) return;
     if (sessionStorage.getItem("crmRole") !== "admin") {
         location.href = "login.html";

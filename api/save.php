@@ -12,9 +12,7 @@ if ($table !== null) {
     if (count($value) > 10000) respond(['success'=>false,'message'=>'Too many records.'], 413);
     $conn->begin_transaction();
     try {
-        $delete = $conn->prepare("DELETE FROM `$table`");
-        $delete->execute();
-        $insert = $conn->prepare("INSERT INTO `$table` (record_id, data_json) VALUES (?, ?)");
+        $upsert = $conn->prepare("INSERT INTO `$table` (record_id, data_json) VALUES (?, ?) ON DUPLICATE KEY UPDATE data_json = VALUES(data_json)");
         foreach ($value as $index => $record) {
             if (!is_array($record)) continue;
             $emailError = valid_email_fields($record);
@@ -28,8 +26,8 @@ if ($table !== null) {
             $record = strip_secret_fields($record);
             $json = json_encode($record, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
             if ($json === false) throw new RuntimeException('Could not encode a record.');
-            $insert->bind_param('ss', $recordId, $json);
-            $insert->execute();
+            $upsert->bind_param('ss', $recordId, $json);
+            $upsert->execute();
         }
         $conn->commit();
     } catch (Throwable $e) {

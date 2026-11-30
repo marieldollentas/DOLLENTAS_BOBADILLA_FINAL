@@ -143,7 +143,7 @@ function updateCustomerInquiriesAvatar(username, name, newAvatar) {
             }
         });
         if (changed) {
-            localStorage.setItem("crmInquiries", JSON.stringify(inqList));
+            window.crmSetItem("crmInquiries", JSON.stringify(inqList));
         }
     } catch (e) { /* ignore */ }
 }

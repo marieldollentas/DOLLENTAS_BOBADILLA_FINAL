@@ -264,7 +264,7 @@
     function saveRecord(username, record) {
         const store = readStore();
         store[username] = record;
-        localStorage.setItem(PROGRESS_KEY, JSON.stringify(store));
+        window.crmSetItem(PROGRESS_KEY, JSON.stringify(store));
     }
 
     function sortByDateAsc(a, b) {
@@ -354,7 +354,7 @@
         });
     }
 
-    document.addEventListener("DOMContentLoaded", function () {
+    window.crmReady(function () {
         if (!byId("progressSection")) return;
 
         const username = sessionStorage.getItem("crmCurrentUser");

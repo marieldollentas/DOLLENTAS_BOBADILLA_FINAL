@@ -21,6 +21,8 @@ const COLLECTION_TABLES = [
     'crmActivities' => 'crm_activities'
 ];
 
+const RECOVERY_PIN_EXPIRES_AT = '2099-12-31 23:59:59';
+
 function respond(array $body, int $status = 200): never {
     http_response_code($status);
     echo json_encode($body, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);

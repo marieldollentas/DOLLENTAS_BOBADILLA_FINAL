@@ -1584,7 +1584,7 @@ window.getFilteredStaffList = getFilteredStaffList;
 window.getSelectedStaffList = getSelectedStaffList;
 
 // Automatic initialization on pipeline page load
-document.addEventListener("DOMContentLoaded", () => {
+window.crmReady(() => {
     if (document.getElementById("staffTableBody")) {
         initStaffDirectory();
     }

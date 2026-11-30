@@ -95,11 +95,11 @@ if ($action === 'set_pin') {
         $memberRef = (string)($member['keyFob'] ?? $member['username'] ?? $recordId);
         $stmt = $conn->prepare(
             "INSERT INTO `crm_recovery_pins` (member_ref, record_id, pin_hash, failed_attempts, locked_until, expires_at)
-             VALUES (?, ?, ?, 0, NULL, DATE_ADD(NOW(), INTERVAL 24 HOUR))
+             VALUES (?, ?, ?, 0, NULL, ?)
              ON DUPLICATE KEY UPDATE record_id=VALUES(record_id), pin_hash=VALUES(pin_hash),
-                expires_at=DATE_ADD(NOW(), INTERVAL 24 HOUR), updated_at=NOW()"
+                expires_at=VALUES(expires_at), updated_at=NOW()"
         );
-        $stmt->bind_param('sss', $memberRef, $recordId, $hash);
+        $stmt->bind_param('ssss', $memberRef, $recordId, $hash, RECOVERY_PIN_EXPIRES_AT);
         $stmt->execute();
         $stmt->close();
 
@@ -113,7 +113,7 @@ if ($action === 'set_pin') {
         $conn->rollback();
         respond(['success'=>false,'message'=>'Could not save the Recovery PIN. Please try again.'], 500);
     }
-    respond(['success'=>true,'message'=>'Recovery PIN saved. It expires in 24 hours.','expiresInSeconds'=>86400]);
+    respond(['success'=>true,'message'=>'Recovery PIN saved.']);
 }
 
 if ($action === 'verify_pin') {
@@ -130,8 +130,7 @@ if ($action === 'verify_pin') {
         $stmt = $conn->prepare(
             "SELECT id, pin_hash, failed_attempts,
                     (locked_until IS NOT NULL AND locked_until > NOW()) AS is_locked,
-                    TIMESTAMPDIFF(SECOND, NOW(), locked_until) AS lock_seconds,
-                    (expires_at <= NOW()) AS is_expired
+                    TIMESTAMPDIFF(SECOND, NOW(), locked_until) AS lock_seconds
              FROM `crm_recovery_pins` WHERE member_ref = ? FOR UPDATE"
         );
         $stmt->bind_param('s', $memberRef);
@@ -148,11 +147,6 @@ if ($action === 'verify_pin') {
             $minutes = max(1, (int)ceil((int)$row['lock_seconds'] / 60));
             respond(['success'=>false,'message'=>'Too many incorrect attempts. Please try again in ' . $minutes . ' minutes.'], 429);
         }
-        if ((int)$row['is_expired'] === 1) {
-            $conn->rollback();
-            respond(['success'=>false,'message'=>'This Recovery PIN has expired. Please register a new one.'], 410);
-        }
-
         if (!password_verify($pin, (string)$row['pin_hash'])) {
             $attempts = (int)$row['failed_attempts'] + 1;
             $pinId = (int)$row['id'];
@@ -169,8 +163,8 @@ if ($action === 'verify_pin') {
         }
 
         $pinId = (int)$row['id'];
-        $reset = $conn->prepare("UPDATE `crm_recovery_pins` SET failed_attempts=0, locked_until=NULL WHERE id=?");
-        $reset->bind_param('i', $pinId);
+        $reset = $conn->prepare("UPDATE `crm_recovery_pins` SET failed_attempts=0, locked_until=NULL, expires_at=? WHERE id=?");
+        $reset->bind_param('si', RECOVERY_PIN_EXPIRES_AT, $pinId);
         $reset->execute();
         $reset->close();
 

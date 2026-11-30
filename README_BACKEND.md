@@ -19,9 +19,9 @@ Do not open the HTML files directly with `file://`; PHP endpoints only work thro
 - `db.php` — reusable MySQLi connection using `utf8mb4`.
 - `database.sql` — creates `gym_crm_db`, entity storage tables, settings, and a users table.
 - `api/bootstrap.php` — reads persisted CRM data when a page loads.
-- `api/save.php` — validates and saves collection/settings data with prepared statements and transactions.
-- `api/records.php` — explicit prepared-statement CRUD API (`list`, `create`, `update`, `delete`).
-- `js/backend-sync.js` — compatibility bridge. It loads database data before the existing deferred CRM scripts run and synchronizes the CRM's existing localStorage data writes to MySQL. This avoids rewriting the current page UI and business logic.
+- `api/save.php` — validates and upserts individual records by ID with prepared statements; it never deletes or replaces a whole collection.
+- `api/records.php` — explicit prepared-statement CRUD API (`list`, `create`, `update`, `delete`) scoped to a single record.
+- `js/backend-sync.js` — asynchronously loads database data, dispatches `crm:ready` when finished, and exposes `window.crmBackend.saveRecord` / `deleteRecord` for single-record CRUD through `api/records.php`. Data-dependent modules wait for initialization with `window.crmReady()`.
 
 ## Tables
 - `crm_members`
@@ -37,7 +37,7 @@ Do not open the HTML files directly with `file://`; PHP endpoints only work thro
 - `crm_settings`
 - `crm_users`
 
-Each CRM entity table stores a record ID and JSON payload so the existing CRM record shapes and optional fields remain intact. The frontend uses the compatibility bridge to preserve its current rendering and workflows. API writes use MySQLi prepared statements; collection replacement is transactional.
+Each CRM entity table stores a record ID and JSON payload so the existing CRM record shapes and optional fields remain intact. The frontend loads those records on startup and keeps its current rendering and workflows. API writes use MySQLi prepared statements and only affect the record being written.
 
 ## CRUD API example
 All requests are JSON POSTs to `api/records.php`.
@@ -62,7 +62,7 @@ Delete:
 Allowed collection keys are mapped in `api/_config.php`. Email fields are validated server-side. Unknown collection names are rejected.
 
 ## Important notes
-- The bridge migrates existing `crm*` browser storage to MySQL on first launch when no database copy exists, then the database becomes the source loaded on subsequent page visits.
-- Keep using the same browser profile for the initial migration. If you have important records in more than one browser/device, consolidate them before the first database-backed launch.
+- Database records are loaded asynchronously on each page visit; the UI initializes once `crm:ready` fires. A failed or unavailable backend leaves the browser's local data intact.
+- Collections are never wholesale deleted or replaced. Use `api/records.php` (or `window.crmBackend.saveRecord` / `deleteRecord`) for changes that must be persisted to MySQL.
 - This is a local academic/demo backend. The current frontend's login/session behavior remains its existing client-side implementation; do not expose this installation publicly or treat it as production authentication. The `crm_users` table is prepared for a future server-authentication migration, but the existing login UI has not been switched to password-hash authentication.
 - Always back up `gym_crm_db` from phpMyAdmin before making major changes.

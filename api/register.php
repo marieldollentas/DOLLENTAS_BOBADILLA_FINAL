@@ -142,9 +142,9 @@ try {
     if ($pinHash === false) throw new RuntimeException('Could not hash the Recovery PIN.');
     $pinStmt = $conn->prepare(
         "INSERT INTO `crm_recovery_pins` (member_ref, record_id, pin_hash, failed_attempts, locked_until, expires_at)
-         VALUES (?, ?, ?, 0, NULL, DATE_ADD(NOW(), INTERVAL 24 HOUR))"
+         VALUES (?, ?, ?, 0, NULL, ?)"
     );
-    $pinStmt->bind_param('sss', $keyFob, $recordId, $pinHash);
+    $pinStmt->bind_param('ssss', $keyFob, $recordId, $pinHash, RECOVERY_PIN_EXPIRES_AT);
     $pinStmt->execute();
     $pinStmt->close();
 

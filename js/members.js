@@ -9,7 +9,7 @@ function mutateMemberRecord(id, mutate) {
         : list.find(d => String(d.id) === String(id));
     if (!record) return false;
     mutate(record);
-    localStorage.setItem(storeKey, JSON.stringify(list));
+    window.crmSetItem(storeKey, JSON.stringify(list));
     return true;
 }
 
@@ -44,7 +44,7 @@ function permanentlyDeleteMemberById(id) {
         ? list.filter(c => c.username !== id.slice(4))
         : list.filter(d => String(d.id) !== String(id));
     if (kept.length === before) return false;
-    localStorage.setItem(storeKey, JSON.stringify(kept));
+    window.crmSetItem(storeKey, JSON.stringify(kept));
     return true;
 }
 
@@ -64,7 +64,7 @@ function unfreezeMemberById(id) {
     delete record.freezeStartDate;
     delete record.freezeEndDate;
     delete record.freezeMonths;
-    localStorage.setItem(storeKey, JSON.stringify(list));
+    window.crmSetItem(storeKey, JSON.stringify(list));
     return true;
 }
 
@@ -127,7 +127,7 @@ function updateDirectoryExpiration(id, exp) {
 
     record.exp = exp;
     record.updatedExpirationDate = exp;
-    localStorage.setItem(storeKey, JSON.stringify(list));
+    window.crmSetItem(storeKey, JSON.stringify(list));
     return true;
 }
 
@@ -203,7 +203,7 @@ window.confirmFreeze = function() {
     } else {
         record.exp = newExp;
     }
-    localStorage.setItem(storeKey, JSON.stringify(list));
+    window.crmSetItem(storeKey, JSON.stringify(list));
     document.getElementById("freezeModal").style.display = "none";
 
     const memberName = record.name || "A member";

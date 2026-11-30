@@ -477,7 +477,7 @@ function submitPortalRenewalRequest(customer, exp) {
             date: now
         }]
     });
-    localStorage.setItem("crmInquiries", JSON.stringify(inquiries));
+    window.crmSetItem("crmInquiries", JSON.stringify(inquiries));
 
     logActivity({
         type: "renewal",
@@ -4340,7 +4340,7 @@ function renderCoachTracker() {
 
 // js-split:file=coaches.js part=70of70
 // Split from script.js - whole top-level blocks moved verbatim, no behavior change.
-document.addEventListener("DOMContentLoaded", () => {
+window.crmReady(() => {
     if (document.getElementById("coachStatTotal") && !document.getElementById("coachTableBody")) {
         // Dashboard card only: summarise the coaching team, nothing else.
         seedCoaches();
