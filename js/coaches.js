@@ -35,7 +35,15 @@ function normalizeCoach(coach) {
 // js-split:file=coaches.js part=2of70
 // Split from script.js - whole top-level blocks moved verbatim, no behavior change.
 function seedCoaches() {
-    if (localStorage.getItem(COACH_KEY) !== null) return;
+    // An empty list means the database has no coaches yet (bootstrap writes [])
+    // so treat it as "not seeded" and create the preset team.
+    let existing = [];
+    try {
+        existing = JSON.parse(localStorage.getItem(COACH_KEY) || "[]");
+    } catch (_) {
+        existing = [];
+    }
+    if (Array.isArray(existing) && existing.length > 0) return;
 
     const presets = [
         {

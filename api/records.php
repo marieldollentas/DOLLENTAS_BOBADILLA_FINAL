@@ -68,23 +68,41 @@ if ($action === 'create' || $action === 'update') {
     if ($pendingHash !== null) {
         $username = (string)($record['username'] ?? $record['keyFob'] ?? $id);
         $email = (string)($record['email'] ?? '');
-        $userStmt = $conn->prepare("SELECT id FROM `crm_users` WHERE LOWER(username) = LOWER(?) LIMIT 1");
-        $userStmt->bind_param('s', $username);
-        $userStmt->execute();
-        $existingUser = $userStmt->get_result()->fetch_assoc();
-        $userStmt->close();
-        if ($existingUser) {
-            $userId = (int)$existingUser['id'];
-            $userStmt = $conn->prepare("UPDATE `crm_users` SET password_hash = ? WHERE id = ?");
-            $userStmt->bind_param('si', $pendingHash, $userId);
-        } else {
-            $userStmt = $conn->prepare("INSERT INTO `crm_users` (username, email, password_hash, role) VALUES (?, ?, ?, 'member')");
-            $userStmt->bind_param('sss', $username, $email, $pendingHash);
+        try {
+            $userStmt = $conn->prepare("SELECT id, username, email FROM `crm_users` WHERE LOWER(username) = LOWER(?) LIMIT 1");
+            $userStmt->bind_param('s', $username);
+            $userStmt->execute();
+            $existingUser = $userStmt->get_result()->fetch_assoc();
+            $userStmt->close();
+
+            // crm_users.email is unique, so check first instead of letting MySQL throw a 500 page.
+            $emailOwner = null;
+            if ($email !== '') {
+                $emailStmt = $conn->prepare("SELECT id FROM `crm_users` WHERE LOWER(email) = LOWER(?) LIMIT 1");
+                $emailStmt->bind_param('s', $email);
+                $emailStmt->execute();
+                $emailOwner = $emailStmt->get_result()->fetch_assoc();
+                $emailStmt->close();
+            }
+            if ($emailOwner && (!$existingUser || (int)$emailOwner['id'] !== (int)$existingUser['id'])) {
+                respond(['success'=>false,'message'=>'Email already registered.'], 409);
+            }
+
+            if ($existingUser) {
+                $userId = (int)$existingUser['id'];
+                $userStmt = $conn->prepare("UPDATE `crm_users` SET password_hash = ? WHERE id = ?");
+                $userStmt->bind_param('si', $pendingHash, $userId);
+            } else {
+                $userStmt = $conn->prepare("INSERT INTO `crm_users` (username, email, password_hash, role) VALUES (?, ?, ?, 'member')");
+                $userStmt->bind_param('sss', $username, $email, $pendingHash);
+            }
+            $userStmt->execute();
+            $userStmt->close();
+        } catch (Throwable $e) {
+            respond(['success'=>false,'message'=>'Could not save the account password.'], 500);
         }
-        $userStmt->execute();
-        $userStmt->close();
     }
-    if ($action === 'update' && $stmt->affected_rows === 0) respond(['success'=>false,'message'=>'Record not found or unchanged.'], 404);
+    // An unchanged update is still a successful save, not a missing record.
     respond(['success'=>true,'id'=>$id,'record'=>$record]);
 }
 if ($action === 'delete') {

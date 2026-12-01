@@ -248,22 +248,45 @@
         return record;
     }
 
+    // Stored as a list of records with an id (same shape as every other
+    // collection) so bootstrap and the backend sync can read and save it.
     function readStore() {
         try {
-            const parsed = JSON.parse(localStorage.getItem(PROGRESS_KEY) || "{}");
-            return parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : {};
+            const parsed = JSON.parse(localStorage.getItem(PROGRESS_KEY) || "[]");
+            if (Array.isArray(parsed)) return parsed;
+            // Convert the old { username: record } format once.
+            if (parsed && typeof parsed === "object") {
+                return Object.keys(parsed).map(function (username) {
+                    const item = parsed[username];
+                    return item && typeof item === "object" ? Object.assign({}, item, { id: username }) : null;
+                }).filter(Boolean);
+            }
         } catch (e) {
-            return {};
+            return [];
         }
+        return [];
+    }
+
+    function findRecord(username) {
+        const id = String(username);
+        return readStore().find(function (item) {
+            return item && String(item.id) === id;
+        }) || null;
     }
 
     function loadRecord(username) {
-        return normalizeRecord(readStore()[username]);
+        return normalizeRecord(findRecord(username));
     }
 
     function saveRecord(username, record) {
         const store = readStore();
-        store[username] = record;
+        const id = String(username);
+        const entry = Object.assign({}, record, { id: id });
+        const index = store.findIndex(function (item) {
+            return item && String(item.id) === id;
+        });
+        if (index >= 0) store[index] = entry;
+        else store.push(entry);
         window.crmSetItem(PROGRESS_KEY, JSON.stringify(store));
     }
 
