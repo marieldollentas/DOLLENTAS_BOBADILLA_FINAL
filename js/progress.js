@@ -924,10 +924,14 @@
 
         const workoutExerciseInput = byId("progressWorkoutExercise");
         if (workoutExerciseInput) {
+            // Exercise names may contain numbers and punctuation, so do NOT use
+            // the person-name sanitizer here (it strips them as they are typed).
             const sanitizeExercise = function () {
-                if (typeof sanitizePersonNameInput === "function") {
-                    sanitizePersonNameInput(workoutExerciseInput, WORKOUT_EXERCISE_MAX);
-                }
+                const clean = String(workoutExerciseInput.value || "")
+                    .replace(/[^A-Za-zÑñ0-9\s\-().\/]/g, "")
+                    .replace(/\s+/g, " ")
+                    .slice(0, WORKOUT_EXERCISE_MAX);
+                if (workoutExerciseInput.value !== clean) workoutExerciseInput.value = clean;
             };
             workoutExerciseInput.addEventListener("input", sanitizeExercise);
             workoutExerciseInput.addEventListener("blur", sanitizeExercise);
@@ -1181,8 +1185,8 @@
                     setMessage("progressWorkoutMsg", "Please enter an exercise.", true);
                     return;
                 }
-                if (!/^[A-Za-zÑñ\s]+$/.test(exercise)) {
-                    setMessage("progressWorkoutMsg", "Exercise may only contain letters and spaces. Numbers and special characters are not allowed.", true);
+                if (!/^[A-Za-zÑñ0-9\s\-().\/]+$/.test(exercise)) {
+                    setMessage("progressWorkoutMsg", "Exercise may only contain letters, numbers, spaces, hyphens and parentheses.", true);
                     return;
                 }
                 if (exercise.length > WORKOUT_EXERCISE_MAX) {

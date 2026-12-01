@@ -55,6 +55,24 @@
         else document.addEventListener("crm:ready", callback, { once: true });
     };
 
+    // Show a visible warning when a database write fails; console-only errors
+    // look like a successful save to the user until the page is reloaded.
+    function warnSaveFailure(message) {
+        console.error(message);
+        if (!document.body) return;
+        let toast = document.getElementById("crmBackendWarning");
+        if (!toast) {
+            toast = document.createElement("div");
+            toast.id = "crmBackendWarning";
+            toast.setAttribute("role", "alert");
+            toast.style.cssText = "position:fixed;bottom:20px;right:20px;z-index:99999;max-width:340px;padding:12px 16px;border-radius:8px;background:#b3261e;color:#fff;font:14px sans-serif;box-shadow:0 4px 12px rgba(0,0,0,.3);";
+            toast.textContent = "Changes were not saved to the database. Please refresh and try again.";
+            document.body.appendChild(toast);
+        }
+        if (toast.timer) clearTimeout(toast.timer);
+        toast.timer = setTimeout(function () { toast.remove(); }, 6000);
+    }
+
     window.crmSetItem = function (key, value) {
         const collectionKey = String(key);
         const raw = String(value);
@@ -72,12 +90,12 @@
             if (previous[id] === next[id]) return;
             const isNew = !Object.prototype.hasOwnProperty.call(previous, id);
             window.crmBackend.request(isNew ? "create" : "update", collectionKey, record, isNew ? undefined : id)
-                .catch(error => console.error("CRM record save failed:", error.message));
+                .catch(error => warnSaveFailure("CRM record save failed: " + error.message));
         });
         Object.keys(previous).forEach(id => {
             if (Object.prototype.hasOwnProperty.call(next, id)) return;
             window.crmBackend.deleteRecord(collectionKey, id)
-                .catch(error => console.error("CRM record delete failed:", error.message));
+                .catch(error => warnSaveFailure("CRM record delete failed: " + error.message));
         });
     };
 

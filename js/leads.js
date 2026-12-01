@@ -312,7 +312,6 @@ function openEditPipelineLead(id) {
     const leadStaffSelect = document.getElementById("leadStaff");
     if (leadStaffSelect) {
         renderStaffOptions(leadStaffSelect, false, lead.staff);
-        leadStaffSelect.value = lead.staff;
     }
     document.getElementById("leadHeat").value = lead.heat || "Warm";
     document.getElementById("leadStage").value = lead.stage;

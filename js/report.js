@@ -638,7 +638,7 @@ function exportDashboardReportCsv() {
 
     const coaches = typeof getCoaches === "function" ? getCoaches() : [];
     const activeCoaches = coaches.filter(c => !c.archived);
-    const availableCoaches = activeCoaches.filter(c => c.status === "Available");
+    const availableCoaches = activeCoaches.filter(c => c.status === "Active");
 
     const sessions = typeof getCoachSessions === "function" ? getCoachSessions() : [];
     const todayStr = (typeof dateToIso === "function" ? dateToIso(today) : new Date().toISOString().split("T")[0]);
