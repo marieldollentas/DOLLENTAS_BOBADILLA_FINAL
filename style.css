@@ -4445,6 +4445,84 @@ a.activity-item-main:focus-visible .activity-title {
     letter-spacing: 2px;
 }
 
+/* Written feedback on each Coach Performance card. Uses the same feedback
+   renderer as the details modal and member portal so ratings, comments and
+   submission dates stay identical everywhere. */
+.perf-feedback {
+    margin-top: 12px;
+    padding-top: 13px;
+    border-top: 1px solid var(--border-soft);
+}
+
+.perf-feedback-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 8px;
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: .5px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+}
+
+/* Collapsible header: reviews stay one click away without stretching the card.
+   The button inherits the header typography from .perf-feedback-head. */
+.perf-feedback-toggle {
+    width: 100%;
+    margin-bottom: 0;
+    padding: 0;
+    background: none;
+    border: 0;
+    font-family: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.perf-feedback-toggle:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 3px;
+    border-radius: var(--radius-sm);
+}
+
+.perf-feedback-toggle-right {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.perf-feedback-chevron {
+    display: inline-block;
+    font-size: 12px;
+    transition: transform .15s ease;
+}
+
+.perf-feedback-toggle[aria-expanded="true"] .perf-feedback-chevron {
+    transform: rotate(180deg);
+}
+
+.perf-feedback-body {
+    margin-top: 8px;
+}
+
+/* Overview cards keep the shared scrollable list, but a little shorter so a
+   busy coach does not dwarf the other cards on the page. */
+.perf-feedback .feedback-list {
+    max-height: 180px;
+    scrollbar-width: thin;
+    scrollbar-color: var(--border) transparent;
+}
+
+.perf-feedback .feedback-list::-webkit-scrollbar {
+    width: 6px;
+}
+
+.perf-feedback .feedback-list::-webkit-scrollbar-thumb {
+    background: var(--border);
+    border-radius: 999px;
+}
+
 /* Member feedback: the written half of a coach rating, read-only everywhere
    except the rating form in the member portal. */
 .feedback-list {
@@ -4466,6 +4544,7 @@ a.activity-item-main:focus-visible .activity-title {
     display: flex;
     align-items: center;
     justify-content: space-between;
+    flex-wrap: wrap;
     gap: 10px;
     margin-bottom: 4px;
 }

@@ -310,7 +310,11 @@ function coachRatingAverage(coach) {
 // Split from script.js - whole top-level blocks moved verbatim, no behavior change.
 function coachFeedbackList(coach) {
     const rows = Array.isArray(coach && coach.ratings) ? coach.ratings : [];
-    return rows.slice().sort((a, b) => String(b.updatedAt || b.at || "").localeCompare(String(a.updatedAt || a.at || "")));
+    // Only real review objects are renderable. A malformed entry would throw
+    // while sorting and take down every coach card, not just the bad row.
+    return rows.filter(row => row && typeof row === "object")
+        .slice()
+        .sort((a, b) => String(b.updatedAt || b.at || "").localeCompare(String(a.updatedAt || a.at || "")));
 }
 
 
@@ -320,15 +324,22 @@ function coachFeedbackList(coach) {
 function coachFeedbackHtml(coach, emptyText) {
     const rows = coachFeedbackList(coach);
     if (rows.length === 0) return `<div class="card-sub">${escapeHtml(emptyText)}</div>`;
-    return `<div class="feedback-list">${rows.map(row => `
+    return `<div class="feedback-list">${rows.map(row => {
+        // `at` is the submission date and never changes; `updatedAt` is only
+        // written when a member edits their review. Show the original date and
+        // keep the edit marker so both views tell the same story.
+        const submittedAt = row.at || row.updatedAt;
+        const submitted = submittedAt ? ` • Submitted ${escapeHtml(formatDateLogged(submittedAt))}` : "";
+        const edited = row.updatedAt && row.at ? ` (edited ${escapeHtml(formatDateLogged(row.updatedAt))})` : "";
+        return `
         <div class="feedback-item">
             <div class="feedback-head">
                 <span class="stars">${ratingStarsHtml(row.stars)}</span>
-                <span class="card-meta">${escapeHtml(row.clientName || "Member")} • ${escapeHtml(formatDateLogged(row.updatedAt || row.at))}${row.updatedAt ? " (edited)" : ""}</span>
+                <span class="card-meta">${escapeHtml(row.clientName || "Member")}${submitted}${edited}</span>
             </div>
             <p class="feedback-text">${escapeHtml(row.comment || "")}</p>
         </div>
-    `).join("")}</div>`;
+    `; }).join("")}</div>`;
 }
 
 // ---- KPI summaries ----
@@ -3856,6 +3867,12 @@ function coachPerformance(coach) {
 
 
 
+// Which feedback panels are open right now. This is deliberately page-memory
+// only: a refresh starts with every panel collapsed, while in-page repaints
+// (period changes, cross-tab updates) keep the user's expanded choices.
+const expandedCoachFeedback = new Set();
+
+
 // js-split:file=coaches.js part=59of70
 // Split from script.js - whole top-level blocks moved verbatim, no behavior change.
 function renderPerformance() {
@@ -3881,9 +3898,17 @@ function renderPerformance() {
         return;
     }
 
-    coaches.forEach(coach => {
+    coaches.forEach((coach, index) => {
         const stats = coachPerformance(coach);
         const average = coachRatingAverage(coach);
+        // Coach records (and the ratings[] feedback nested in each one) are
+        // loaded from crm_coaches by api/bootstrap.php before crmReady fires,
+        // so these are the saved reviews for this specific coach. Reading them
+        // off the same coach object keeps every card linked to the right coach
+        // and makes the section survive a page refresh.
+        const feedback = coachFeedbackList(coach);
+        const panelId = `perf-feedback-${index}`;
+        const expanded = expandedCoachFeedback.has(String(coach.id));
         const card = document.createElement("article");
         card.className = "card span-4";
         card.innerHTML = `
@@ -3909,6 +3934,19 @@ function renderPerformance() {
             <div class="rating-row">
                 <span class="stars">${ratingStarsHtml(average)}</span>
                 <span>${average === null ? "No client ratings yet" : `${average.toFixed(1)}/5 • Based on ${coach.ratingCount} rating${Number(coach.ratingCount) === 1 ? "" : "s"}`}</span>
+            </div>
+            <div class="perf-feedback">
+                ${feedback.length
+                    ? `<button type="button" class="perf-feedback-head perf-feedback-toggle" aria-expanded="${expanded}" aria-controls="${panelId}" data-coach-id="${escapeHtml(String(coach.id))}">
+                        <span>Member Feedback</span>
+                        <span class="perf-feedback-toggle-right">${feedback.length} comment${feedback.length === 1 ? "" : "s"} <span class="perf-feedback-chevron" aria-hidden="true">▾</span></span>
+                    </button>
+                    <div class="perf-feedback-body" id="${panelId}"${expanded ? "" : " hidden"}>${coachFeedbackHtml(coach, "No member feedback written yet.")}</div>`
+                    : `<div class="perf-feedback-head">
+                        <span>Member Feedback</span>
+                        <span>0 comments</span>
+                    </div>
+                    <div class="card-sub">No member feedback written yet.</div>`}
             </div>
         `;
         grid.appendChild(card);
@@ -4542,6 +4580,22 @@ window.crmReady(() => {
     ["performanceFrom", "performanceTo"].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.addEventListener("change", renderPerformance);
+    });
+
+    // One delegated handler on the grid survives every renderPerformance()
+    // repaint, so re-renders never stack duplicate click listeners.
+    const performanceGrid = document.getElementById("performanceGrid");
+    if (performanceGrid) performanceGrid.addEventListener("click", event => {
+        const toggle = event.target.closest && event.target.closest(".perf-feedback-toggle");
+        if (!toggle) return;
+        const panel = document.getElementById(toggle.getAttribute("aria-controls"));
+        if (!panel) return;
+        const open = toggle.getAttribute("aria-expanded") !== "true";
+        toggle.setAttribute("aria-expanded", String(open));
+        panel.hidden = !open;
+        const coachId = toggle.getAttribute("data-coach-id") || "";
+        if (open) expandedCoachFeedback.add(coachId);
+        else expandedCoachFeedback.delete(coachId);
     });
 
     const memberPeriodSelect = document.getElementById("memberPerformancePeriod");
