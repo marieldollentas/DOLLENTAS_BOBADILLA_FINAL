@@ -712,6 +712,70 @@ window.crmReady(() => {
         });
     }
 
+    const campaignPostUrlInput = document.getElementById("campaignPostUrl");
+    const campaignPostUrlHint = document.getElementById("campaignPostUrlHint");
+    const campaignPostUrlError = document.getElementById("campaignPostUrlError");
+
+    // One check for typing, platform changes and submit, so Add and Edit can
+    // never store a link that belongs to a different platform. The Edit dialog
+    // calls the same function after it fills the form (dashboard.js).
+    function campaignUrlFeedback() {
+        if (!campaignPostUrlInput) return null;
+        const raw = campaignPostUrlInput.value.trim();
+        if (!raw) {
+            if (campaignPostUrlError) {
+                campaignPostUrlError.textContent = "";
+                campaignPostUrlError.hidden = true;
+            }
+            if (campaignPostUrlHint) {
+                campaignPostUrlHint.textContent = "";
+                campaignPostUrlHint.hidden = true;
+            }
+            return null;
+        }
+
+        const info = parseSocialPostUrl(raw);
+        if (!info.ok) {
+            if (campaignPostUrlError) {
+                campaignPostUrlError.textContent = info.reason || "Please enter a valid post link.";
+                campaignPostUrlError.hidden = false;
+            }
+            if (campaignPostUrlHint) {
+                campaignPostUrlHint.textContent = "";
+                campaignPostUrlHint.hidden = true;
+            }
+            return info;
+        }
+
+        const selected = campaignPlatformSelect ? campaignPlatformSelect.value : "";
+        const customInput = document.getElementById("campaignPlatformOther");
+        const custom = customInput ? customInput.value : "";
+        if (!campaignLinkMatchesPlatform(info.platform, selected, custom)) {
+            const chosen = selected === "Other" ? (String(custom).trim() || "the custom platform") : selected;
+            if (campaignPostUrlError) {
+                campaignPostUrlError.textContent = `This link is for ${info.platform === "Twitter" ? "X / Twitter" : info.platform}, but ${chosen} is selected. Choose a matching platform or paste a different link.`;
+                campaignPostUrlError.hidden = false;
+            }
+            if (campaignPostUrlHint) {
+                campaignPostUrlHint.textContent = "";
+                campaignPostUrlHint.hidden = true;
+            }
+            info.mismatch = true;
+            return info;
+        }
+
+        if (campaignPostUrlError) {
+            campaignPostUrlError.textContent = "";
+            campaignPostUrlError.hidden = true;
+        }
+        if (campaignPostUrlHint) {
+            campaignPostUrlHint.textContent = info.note || "";
+            campaignPostUrlHint.hidden = !info.note;
+        }
+        return info;
+    }
+    window.campaignUrlFeedback = campaignUrlFeedback;
+
     if (campaignPlatformSelect) {
         const toggleCustomPlatform = () => {
             const group = document.getElementById("otherPlatformGroup");
@@ -719,49 +783,32 @@ window.crmReady(() => {
             const isOther = campaignPlatformSelect.value === "Other";
             if (group) group.style.display = isOther ? "block" : "none";
             if (otherInput) otherInput.required = isOther;
+            campaignUrlFeedback();
         };
         campaignPlatformSelect.addEventListener("change", toggleCustomPlatform);
         toggleCustomPlatform();
     }
 
-    // Live feedback on the post link: an unrecognised address is explained before
-    // the campaign is saved, and a recognised one picks its own platform so staff
-    // do not have to set Instagram and Facebook twice.
-    const campaignPostUrlInput = document.getElementById("campaignPostUrl");
-    const campaignPostUrlHint = document.getElementById("campaignPostUrlHint");
-    const campaignPostUrlError = document.getElementById("campaignPostUrlError");
-
     if (campaignPostUrlInput) {
         campaignPostUrlInput.addEventListener("input", () => {
             const rawVal = campaignPostUrlInput.value.trim();
             if (!rawVal) {
-                if (campaignPostUrlError) {
-                    campaignPostUrlError.textContent = "";
-                    campaignPostUrlError.hidden = true;
-                }
-                if (campaignPostUrlHint) {
-                    campaignPostUrlHint.textContent = "";
-                    campaignPostUrlHint.hidden = true;
-                }
+                campaignUrlFeedback();
                 return;
             }
 
+            // Recognised links still pick their own platform, but the final
+            // check below runs afterwards so a later manual change is caught.
             const info = parseSocialPostUrl(rawVal);
-
-            if (campaignPostUrlError) {
-                campaignPostUrlError.textContent = info.ok ? "" : info.reason;
-                campaignPostUrlError.hidden = info.ok;
-            }
-            if (campaignPostUrlHint) {
-                campaignPostUrlHint.textContent = info.ok ? (info.note || "") : "";
-                campaignPostUrlHint.hidden = !info.ok || !info.note;
-            }
-
             if (info.ok && CAMPAIGN_PLATFORMS.includes(info.platform) && campaignPlatformSelect) {
                 campaignPlatformSelect.value = info.platform;
                 campaignPlatformSelect.dispatchEvent(new Event("change", { bubbles: true }));
             }
+            campaignUrlFeedback();
         });
+
+        const customPlatformInput = document.getElementById("campaignPlatformOther");
+        if (customPlatformInput) customPlatformInput.addEventListener("input", campaignUrlFeedback);
 
         campaignPostUrlInput.addEventListener("blur", () => {
             // A link copied without a scheme is normalised on the way out so what
@@ -770,6 +817,7 @@ window.crmReady(() => {
             if (info.ok && !/^https?:\/\//i.test(campaignPostUrlInput.value.trim())) {
                 campaignPostUrlInput.value = info.url;
             }
+            campaignUrlFeedback();
         });
     }
 
@@ -795,12 +843,10 @@ window.crmReady(() => {
                 return;
             }
 
-            const postInfo = parseSocialPostUrl(postUrl);
-            if (!postInfo.ok) {
-                if (campaignPostUrlError) {
-                    campaignPostUrlError.textContent = postInfo.reason || "Please enter a valid post link.";
-                    campaignPostUrlError.hidden = false;
-                }
+            // The shared check writes its own inline error for invalid URLs and
+            // for links that do not belong to the selected platform.
+            const postInfo = campaignUrlFeedback();
+            if (!postInfo || !postInfo.ok || postInfo.mismatch) {
                 if (campaignPostUrlHint) campaignPostUrlHint.hidden = true;
                 if (campaignPostUrlInput) campaignPostUrlInput.focus();
                 return;
@@ -834,6 +880,10 @@ window.crmReady(() => {
             // Thumbnail is optional: fallback to default image if left blank
             const imageUrl = rawImageUrl || CAMPAIGN_PLACEHOLDER_IMAGE;
 
+            // Reflect the canonical form in the field before saving, so what the
+            // user sees afterwards is exactly what was stored.
+            if (campaignPostUrlInput) campaignPostUrlInput.value = postInfo.url;
+
             const campaigns = getCampaigns();
             const data = {
                 title,
@@ -841,7 +891,7 @@ window.crmReady(() => {
                 status,
                 // The canonical permalink is stored so the official embed script
                 // is handed exactly the URL shape it documents.
-                postUrl: postInfo.url || postUrl,
+                postUrl: postInfo.url,
                 imageUrl
             };
 

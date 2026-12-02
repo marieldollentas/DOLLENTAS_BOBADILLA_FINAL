@@ -47,6 +47,10 @@ if ($action === 'create' || $action === 'update') {
         $passwordError = valid_password_fields($record);
         if ($passwordError) respond(['success'=>false,'message'=>$passwordError], 422);
     }
+    if ($key === 'crmCampaigns') {
+        $campaignError = validate_campaign_record($record);
+        if ($campaignError) respond(['success'=>false,'message'=>$campaignError], 422);
+    }
     $pendingHash = null;
     if ($key === 'crmCustomers' && isset($record['password']) && is_string($record['password']) && $record['password'] !== '') {
         $pendingHash = password_hash($record['password'], PASSWORD_DEFAULT);

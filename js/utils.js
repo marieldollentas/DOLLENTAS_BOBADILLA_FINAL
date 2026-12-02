@@ -235,6 +235,27 @@ function parseSocialPostUrl(raw) {
     return { ok: true, platform: "Other", url: parsed.href, embeddable: false, note: "Post link recognised. It will link out directly." };
 }
 
+// A post belongs to one platform. The dropdown has no LinkedIn entry, so a
+// LinkedIn link is saved as "Other" with LinkedIn named in the custom field;
+// x.com links may likewise be named "X" or "Twitter/X" when using "Other".
+const CAMPAIGN_PLATFORM_ALIASES = {
+    Instagram: ["instagram", "instagram.com"],
+    Facebook: ["facebook", "fb", "facebook.com"],
+    Twitter: ["twitter", "x", "twitter/x", "twitter x"],
+    TikTok: ["tiktok", "tiktok.com"],
+    LinkedIn: ["linkedin", "linkedin.com"]
+};
+
+function campaignLinkMatchesPlatform(detectedPlatform, selectedPlatform, customPlatform) {
+    if (!detectedPlatform) return false;
+    const selected = String(selectedPlatform || "");
+    if (selected !== "Other") return selected === detectedPlatform;
+    const custom = String(customPlatform || "").trim().toLowerCase();
+    const aliases = CAMPAIGN_PLATFORM_ALIASES[detectedPlatform] || [];
+    // Unknown hosts are genuinely "Other", so any custom label is honest there.
+    return detectedPlatform === "Other" || aliases.indexOf(custom) !== -1;
+}
+
 // Reads the saved post link of a campaign and returns the same shape as
 // parseSocialPostUrl so the card renderer never has to re-check for failures.
 

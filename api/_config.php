@@ -64,6 +64,74 @@ function valid_password_fields(mixed $value, string $path = ''): ?string {
     }
     return null;
 }
+// Campaign posts are hosted by one network. Mapping the host back to a
+// platform lets both the PHP API and the browser reject a link that was pasted
+// under the wrong platform, including the x.com / "X" spelling of Twitter.
+function campaign_post_url_platform(string $host): string {
+    $host = strtolower($host);
+    $hosts = [
+        'Instagram' => ['instagram.com', 'www.instagram.com', 'm.instagram.com'],
+        'Facebook' => ['facebook.com', 'www.facebook.com', 'm.facebook.com', 'web.facebook.com', 'mbasic.facebook.com', 'fb.watch', 'fb.com'],
+        'Twitter' => ['twitter.com', 'www.twitter.com', 'x.com', 'www.x.com'],
+        'TikTok' => ['tiktok.com', 'www.tiktok.com', 'vm.tiktok.com'],
+        'LinkedIn' => ['linkedin.com', 'www.linkedin.com']
+    ];
+    foreach ($hosts as $platform => $names) {
+        if (in_array($host, $names, true)) return $platform;
+    }
+    return 'Other';
+}
+function campaign_platform_matches(string $detected, string $platform): bool {
+    if ($detected === '') return false;
+    if (in_array($platform, ['Instagram', 'Facebook', 'Twitter', 'TikTok', 'Other'], true)) {
+        return $platform === $detected;
+    }
+    // "Other" is stored as the custom name itself. Known networks may be named
+    // by their usual aliases; unknown hosts accept any custom label.
+    $aliases = [
+        'Instagram' => ['instagram', 'instagram.com'],
+        'Facebook' => ['facebook', 'fb', 'facebook.com'],
+        'Twitter' => ['twitter', 'x', 'twitter/x', 'twitter x'],
+        'TikTok' => ['tiktok', 'tiktok.com'],
+        'LinkedIn' => ['linkedin', 'linkedin.com']
+    ];
+    return $detected === 'Other' || in_array(strtolower($platform), $aliases[$detected] ?? [], true);
+}
+function validate_campaign_record(array &$record): ?string {
+    $linkField = '';
+    $raw = '';
+    foreach (['postUrl', 'url'] as $field) {
+        if (isset($record[$field]) && is_string($record[$field]) && trim($record[$field]) !== '') {
+            $linkField = $field;
+            $raw = trim($record[$field]);
+            break;
+        }
+    }
+    if ($linkField === '') return null; // Legacy records without a link are left alone.
+
+    // Links pasted without a scheme are normalised before being stored.
+    $candidate = preg_match('~^https?://~i', $raw) ? $raw : 'https://' . $raw;
+    if (filter_var($candidate, FILTER_VALIDATE_URL) === false) {
+        return 'Please enter a valid post link.';
+    }
+    $parts = parse_url($candidate);
+    $scheme = strtolower((string)($parts['scheme'] ?? ''));
+    $host = strtolower((string)($parts['host'] ?? ''));
+    if (($scheme !== 'http' && $scheme !== 'https') || $host === '' || strpos($host, '.') === false) {
+        return 'Please enter a valid post link with a domain (e.g. instagram.com/p/XXXXXX).';
+    }
+
+    $platform = isset($record['platform']) ? trim((string)$record['platform']) : '';
+    $detected = campaign_post_url_platform($host);
+    if ($platform === '' || !campaign_platform_matches($detected, $platform)) {
+        $label = $detected === 'Twitter' ? 'X / Twitter' : $detected;
+        $chosen = $platform === '' ? 'no platform' : $platform;
+        return "This link is for $label, but $chosen is selected. Choose a matching platform or paste a different link.";
+    }
+
+    $record[$linkField] = $candidate;
+    return null;
+}
 function strip_recovery_fields(array $record): array {
     $blocked = ['pin','pinhash','recoverypin','token','tokenhash','resettoken','recoverytoken'];
     foreach (array_keys($record) as $key) {

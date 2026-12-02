@@ -324,10 +324,10 @@ function openEditCampaign(id) {
     if (group) group.style.display = platform === "Other" ? "block" : "none";
     if (otherInput) otherInput.required = platform === "Other";
 
-    const hint = document.getElementById("campaignPostUrlHint");
-    const error = document.getElementById("campaignPostUrlError");
-    if (hint) { hint.textContent = ""; hint.hidden = true; }
-    if (error) { error.textContent = ""; error.hidden = true; }
+    // Fields were filled programmatically (no input event), so run the same
+    // live check the Add form uses. A legacy mismatched link is flagged here
+    // rather than only when the user tries to save it.
+    if (typeof window.campaignUrlFeedback === "function") window.campaignUrlFeedback();
 
     document.getElementById("campaignModalTitle").textContent = "Edit Marketing Campaign";
     document.getElementById("campaignForm").querySelector('button[type="submit"]').textContent = "Update Campaign";

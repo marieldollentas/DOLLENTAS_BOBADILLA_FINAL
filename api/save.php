@@ -21,6 +21,10 @@ if ($table !== null) {
                 $passwordError = valid_password_fields($record);
                 if ($passwordError) throw new InvalidArgumentException($passwordError);
             }
+            if ($key === 'crmCampaigns') {
+                $campaignError = validate_campaign_record($record);
+                if ($campaignError) throw new InvalidArgumentException($campaignError);
+            }
             $recordId = isset($record['id']) ? (string)$record['id'] : (string)$index;
             if ($recordId === '') $recordId = (string)$index;
             $record = strip_secret_fields($record);
